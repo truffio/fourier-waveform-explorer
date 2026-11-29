@@ -24,7 +24,14 @@
  * @returns {number}
  */
 export function original(shape, t, p) {
-  throw new Error('not implemented');
+  const cycles = t * p.frequency;
+  const phase = cycles - Math.floor(cycles); // position within the cycle, in [0, 1)
+  if (shape === 'square') {
+    return p.offset + (phase < 0.5 ? p.amplitude : -p.amplitude);
+  }
+  // Triangle: unit ramp 0 -> 1 -> 0 over the cycle, mapped to -A .. +A.
+  const ramp = phase < 0.5 ? 2 * phase : 2 * (1 - phase);
+  return p.offset + (2 * ramp - 1) * p.amplitude;
 }
 
 /**
@@ -41,7 +48,15 @@ export function original(shape, t, p) {
  * @returns {number}
  */
 export function series(shape, t, p, n) {
-  throw new Error('not implemented');
+  const w = 2 * Math.PI * p.frequency * t;
+  const last = Math.floor(n);
+  let sum = 0;
+  if (shape === 'square') {
+    for (let k = 1; k <= last; k += 2) sum += Math.sin(k * w) / k;
+    return p.offset + ((4 * p.amplitude) / Math.PI) * sum;
+  }
+  for (let k = 1; k <= last; k += 2) sum += Math.cos(k * w) / (k * k);
+  return p.offset - ((8 * p.amplitude) / (Math.PI * Math.PI)) * sum;
 }
 
 /**
@@ -59,5 +74,16 @@ export function series(shape, t, p, n) {
  * @returns {Curves}
  */
 export function sampleCurves(state, count = 1500) {
-  throw new Error('not implemented');
+  const t = new Float64Array(count);
+  const orig = new Float64Array(count);
+  const approx = new Float64Array(count);
+  const span = 3 / state.frequency;
+  const last = count - 1;
+  for (let i = 0; i < count; i++) {
+    const ti = last > 0 ? (i * span) / last : 0;
+    t[i] = ti;
+    orig[i] = original(state.shape, ti, state);
+    approx[i] = series(state.shape, ti, state, state.harmonics);
+  }
+  return { t, original: orig, approx };
 }
