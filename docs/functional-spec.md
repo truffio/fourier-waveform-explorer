@@ -22,7 +22,7 @@ waveforms, triangle or square. There is no freehand drawing. *Amended: see D-03,
 D-13.* The graph shows 3 cycles so the user can see the shape and the join
 between cycles (*see D-16*). The time axis is marked at each quarter of the
 cycle (0, T/4, T/2, 3T/4, T), and the amplitude is marked (*Amended: see D-17*).
-Until a waveform is chosen, the graph is empty (*see D-15*).
+~~Until a waveform is chosen, the graph is empty.~~ The explorer opens with the square wave selected and the defaults applied, so curves show straight away (*Amended: see D-28*).
 
 ## 2. Adjust amplitude and frequency
 
@@ -56,8 +56,7 @@ When a waveform is picked, the settings start at amplitude 1, offset 0, frequenc
 1 Hz and N = 7 (*see D-23*). Switching between triangle and square resets every
 setting to these defaults (*see D-24*).
 
-A Clear button resets everything: no waveform is selected and nothing is drawn,
-so the student can start again (*see D-10, D-15*).
+A Clear button puts everything back to the opening state: the square wave with the defaults (*Amended: see D-10, D-28*).
 
 ## 4. Explore individual harmonics
 
