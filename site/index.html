@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fourier Waveform Explorer</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Pick a square or triangle wave and watch its Fourier series approximation match it, live.">
+  <!-- All asset paths are relative: the site is served at / locally and at /fourier-waveform-explorer/ on Pages. -->
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main class="explorer">
+    <h1 class="title">Fourier Waveform Explorer</h1>
+
+    <section id="graph-card" class="graph-card" aria-label="Graph">
+      <canvas id="graph" role="img"
+        aria-label="Graph of the original waveform and its Fourier series approximation over three cycles"></canvas>
+    </section>
+
+    <section id="panel" class="panel" aria-label="Settings">
+      <div class="group">
+        <span class="group-title" id="shape-title">Waveform</span>
+        <div class="shape-switch" role="radiogroup" aria-labelledby="shape-title">
+          <input type="radio" name="shape" id="shape-triangle" value="triangle">
+          <label for="shape-triangle">Triangle</label>
+          <input type="radio" name="shape" id="shape-square" value="square" checked>
+          <label for="shape-square">Square</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="slider">
+          <div class="slider-head">
+            <label for="amplitude">Amplitude</label>
+            <output id="amplitude-value" for="amplitude">1.0</output>
+          </div>
+          <input type="range" id="amplitude" min="0" max="10" step="0.1" value="1">
+          <div class="slider-ends" aria-hidden="true"><span>0</span><span>10</span></div>
+        </div>
+
+        <div class="slider">
+          <div class="slider-head">
+            <label for="offset">Offset</label>
+            <output id="offset-value" for="offset">0.0</output>
+          </div>
+          <input type="range" id="offset" min="-2" max="2" step="0.1" value="0">
+          <div class="slider-ends" aria-hidden="true"><span>&minus;2</span><span>+2</span></div>
+        </div>
+
+        <div class="slider">
+          <div class="slider-head">
+            <label for="frequency">Frequency</label>
+            <output id="frequency-value" for="frequency">1.0 Hz</output>
+          </div>
+          <input type="range" id="frequency" min="1" max="10" step="0.1" value="1">
+          <div class="slider-ends" aria-hidden="true"><span>1 Hz</span><span>10 Hz</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-title">Fourier series</span>
+        <div class="slider">
+          <div class="slider-head">
+            <label for="harmonics">Harmonics (N)</label>
+            <output id="harmonics-value" for="harmonics">7</output>
+          </div>
+          <input type="range" id="harmonics" min="1" max="20" step="1" value="7">
+          <div class="slider-ends" aria-hidden="true"><span>1</span><span>20</span></div>
+        </div>
+      </div>
+
+      <p id="readout" class="readout">Period T = 1.00 s &middot; DC = 0.0</p>
+
+      <button type="button" id="clear" class="clear">Clear</button>
+    </section>
+  </main>
+</body>
+</html>

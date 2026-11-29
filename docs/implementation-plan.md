@@ -98,6 +98,8 @@ export function drawGraph(canvas, state, curves)
 | `readout` | `<p>` | `readoutText(state)` |
 | `graph` | `<canvas>` | Data attributes as above. |
 | `clear` | `<button>` | No confirmation (D-15, D-28). |
+| `graph-card` | container (`<section>`) | Holds `#graph`. Added in T1 so layout tests can measure the graph area. |
+| `panel` | container (`<section>`) | The control panel: switch, sliders, readout and Clear. Added in T1 for layout tests. |
 
 ## 4. Workstreams and ownership
 
@@ -221,3 +223,25 @@ npx playwright test         # e2e, desktop + phone projects, starts its own stat
 ```
 
 You can also open `site/index.html` through any static server. Opening the file directly from disk won't work, because browsers block ES modules on `file://`.
+
+## 11. Implementation notes (deviations from the plan)
+
+Recorded during `/implement` on 2026-11-29.
+
+- **Contract additions:**
+  - DOM ids `graph-card` and `panel`.
+  - `drawGraph` also sets `data-amplitude`, `data-offset` and `data-frequency`.
+  - The timing attribute is `data-last-render`, not `data-lastRender`.
+- **Minus sign:** negative numbers on screen use the U+2212 minus sign (`format.js` exports `MINUS`), and −0 always shows as "0.0".
+- **Unit test command:** `test:unit` is `node --test tests/unit/*.test.js`, because Node 24 rejects a directory argument.
+- **Graph:**
+  - The original curve is drawn from exact vertices computed from the state, so the square wave's jumps are perfectly vertical.
+  - Colours: original #1a1a1a, approximation #d55e00 (Okabe-Ito vermillion).
+- **Layout:**
+  - Breakpoint at 699 px wide, or portrait up to 899 px.
+  - A compact two-column panel in short landscape.
+  - On a 375×667 phone (iPhone SE size), the page scrolls about 29 px.
+- **End-to-end tests:**
+  - #34 checks each project's viewport and touch setup plus a working explorer, rather than a pass of the whole suite.
+  - #18 counts renders before the pointer is released.
+- **Pages source:** set to GitHub Actions during implementation, as approved (Q1).

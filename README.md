@@ -28,3 +28,34 @@ static website on GitHub Pages.
 - #10 Layout that fits my screen (UI)
 
 See the [issues](https://github.com/truffio/fourier-waveform-explorer/issues) and the [MVP milestone](https://github.com/truffio/fourier-waveform-explorer/milestones) for details.
+
+## Development
+
+The site is plain HTML, CSS and JavaScript (ES modules) in `site/`, published as is, with no
+build step and no runtime dependencies. `package.json` only holds the test tools. Node 20 or
+later is needed.
+
+```sh
+npm install                      # test tools only (@playwright/test)
+npx playwright install chromium  # the one browser the tests use
+npm run serve                    # static server on http://localhost:8080 serving site/ (PORT=... to change)
+npm run test:unit                # unit tests, Node's built-in runner (tests/unit)
+npx playwright test              # e2e tests, desktop and phone projects; starts its own server on port 4173
+```
+
+Open the explorer through a static server (`npm run serve`, or any other). Opening
+`site/index.html` directly from disk won't work, because browsers block ES modules on `file://`.
+All asset paths in `site/` are relative, because GitHub Pages serves the site under
+`/fourier-waveform-explorer/`.
+
+| Path | What it is |
+|---|---|
+| `site/index.html`, `site/style.css` | The page and its layout |
+| `site/js/app.js` | Entry module: wires the store to the controls and the graph |
+| `site/js/state.js` | Settings, defaults, ranges, shape switching and Clear |
+| `site/js/fourier.js` | Ideal waveforms and their closed-form Fourier series |
+| `site/js/plot.js` | Canvas graph renderer |
+| `site/js/format.js` | Number formatting and the readout text |
+| `site/js/controls.js` | Inputs to state, and state back to the inputs |
+| `scripts/serve.js` | Zero-dependency static server for development and tests |
+| `tests/unit/`, `tests/e2e/` | Unit tests (node:test) and end-to-end tests (Playwright, Chromium) |
