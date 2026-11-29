@@ -27,6 +27,13 @@ static website on GitHub Pages.
 - #8 Use the explorer on a phone, tablet or PC
 - #10 Layout that fits my screen (UI)
 
+### Increment 2
+
+- #1 Epic: Set up the original waveform
+  - #55 Choose a trapezoid wave
+- #2 Epic: Explore the Fourier approximation
+  - #56 Show the Fourier series equation on demand
+
 See the [issues](https://github.com/truffio/fourier-waveform-explorer/issues) and the [MVP milestone](https://github.com/truffio/fourier-waveform-explorer/milestones) for details.
 
 ## Development
