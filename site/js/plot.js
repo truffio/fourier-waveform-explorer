@@ -16,18 +16,7 @@
 /** @typedef {import('./state.js').ExplorerState} ExplorerState */
 /** @typedef {import('./fourier.js').Curves} Curves */
 
-const MINUS = '−'; // same sign as format.js MINUS
-
-/**
- * One-decimal text with U+2212 for negatives and no "-0.0". Same rule as format.js formatOne, kept
- * private here so plot.js does not depend on a module that is built in parallel (T2).
- * @param {number} x
- * @returns {string}
- */
-function oneDecimal(x) {
-  const s = Math.abs(x).toFixed(1);
-  return x < 0 && s !== '0.0' ? MINUS + s : s;
-}
+import { MINUS, formatOne as oneDecimal } from './format.js';
 
 /**
  * @typedef {object} TimeTick
