@@ -1,6 +1,27 @@
-/* Fourier Waveform Explorer: minimal shell (T1).
-   Owner: WS-shell (T5), which adds the responsive layout (graph beside the panel on wide screens,
-   graph on top on portrait phones, D-26), the two-way shape switch and 44 px touch areas (D-32). */
+/* Fourier Waveform Explorer: page shell and responsive layout (T5).
+   Agreed wireframes: docs/ui/wireframes/explorer-pc.svg and explorer-phone.svg.
+
+   Layouts (D-26):
+   - wide (default)        graph on the left, 332 px control panel on the right (PC, tablet and phone in landscape)
+   - stacked (layout A)    title, graph, then all controls, fitting 390 x 844 with no scrolling:
+                           width < 700 px, or portrait with width < 900 px
+   - compact side panel    short landscape screens (height <= 640 px): the sliders sit in two columns
+   Touch areas are at least 44 x 44 px and text is at least 11 px (D-32). Greyscale, no external requests. */
+
+:root {
+  --bg: #f7f7f7;
+  --card: #ffffff;
+  --line: #bbbbbb;
+  --line-soft: #dddddd;
+  --ink: #222222;
+  --ink-soft: #595959; /* 7:1 on white */
+  --edge: #777777;
+  --track: #eeeeee;
+  --selected: #dddddd;
+  --touch: 44px;
+  --thumb: 28px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
 *,
 *::before,
@@ -15,17 +36,482 @@ body {
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1a1a1a;
-  background: #ffffff;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
+
+/* ---------- page grid ---------- */
 
 .explorer {
-  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "graph panel";
+  gap: 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 16px 16px;
 }
 
+.title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  margin: 0 -16px;
+  padding: 0 32px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.graph-card {
+  grid-area: graph;
+  position: relative;
+  min-width: 0;
+  min-height: 280px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* The canvas fills the card and never sizes it, so resizing cannot feed back into the layout.
+   plot.js reads clientWidth / clientHeight and sets the pixel buffer from them. */
 #graph {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: 320px;
+  height: 100%;
+}
+
+/* ---------- panel ---------- */
+
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* the Fourier-series group sits apart from the waveform controls */
+.group:nth-of-type(3) {
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.readout {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.clear {
+  margin-top: auto; /* Clear sits at the bottom of the panel */
+}
+
+/* ---------- shape switch: two radios styled as one segmented control ---------- */
+
+.shape-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 48px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+/* The real radio inputs lie invisibly under their label (the label takes the clicks and taps) and
+   keep native keyboard behaviour (arrow keys). Each label fills its whole half, at least 44 px high. */
+.shape-switch input {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  z-index: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#shape-triangle {
+  left: 0;
+}
+
+#shape-square {
+  left: 50%;
+}
+
+.shape-switch label {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-size: 15px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the visible segment is a pill inset 3 px inside the label's full touch area, as in the wireframe */
+.shape-switch label::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.shape-switch input:checked + label {
+  font-weight: 700;
+}
+
+.shape-switch input:checked + label::before {
+  background: var(--selected);
+  border-color: var(--edge);
+}
+
+.shape-switch input:focus-visible + label {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .shape-switch input:not(:checked):hover + label::before {
+    background: #f1f1f1;
+  }
+}
+
+/* ---------- sliders ---------- */
+
+.slider {
+  position: relative;
+  min-width: 0;
+}
+
+.slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.slider-head output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* min / max labels sit under the track ends, tucked into the empty lower part of the touch area */
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-soft);
+  pointer-events: none;
+  position: relative;
+}
+
+/* range inputs: a 44 px tall touch area around a 6 px track and a 28 px thumb.
+   JS keeps --p (0 to 100) in step with the value to paint the filled part (WebKit and Blink). */
+input[type="range"] {
+  --p: 0;
+  display: block;
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y; /* a horizontal drag moves the thumb; vertical swipes still scroll the page */
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="range"]:focus {
+  outline: none;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-radius: 6px;
+}
+
+/* WebKit / Blink */
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--edge) 0 calc(var(--p) * 1%), var(--track) calc(var(--p) * 1%) 100%);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((6px - 2px - var(--thumb)) / 2);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  background: var(--selected);
+}
+
+/* Firefox */
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--track);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--edge);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+  background: var(--selected);
+}
+
+/* ---------- Clear ---------- */
+
+.clear {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.clear:active {
+  background: var(--selected);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .clear:hover {
+    background: #f1f1f1;
+  }
+  .clear:active {
+    background: var(--selected);
+  }
+}
+
+/* ---------- stacked layout A: phones and tablets in portrait (D-26) ----------
+   Header, graph, shape switch, readout, four sliders, Clear: one column, no scrolling at 390 x 844.
+   The graph takes whatever height the controls leave. */
+
+@media (max-width: 699px), (orientation: portrait) and (max-width: 899px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(180px, 1fr) auto;
+    grid-template-areas:
+      "title"
+      "graph"
+      "panel";
+    gap: 8px;
+    padding: 0 8px 12px;
+  }
+
+  .title {
+    height: 48px;
+    margin: 0 -8px;
+    padding: 0 16px;
+    font-size: 17px;
+  }
+
+  .graph-card {
+    min-height: 180px;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    gap: 6px;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* groups dissolve so the switch, readout, sliders and Clear can be ordered as in the wireframe */
+  .group,
+  .group:nth-of-type(3) {
+    display: contents;
+  }
+
+  .group-title {
+    position: absolute; /* kept for screen readers (the switch is labelled by it) */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shape-switch {
+    order: 1;
+    margin-top: 2px;
+  }
+
+  .readout {
+    order: 2;
+    padding: 2px 4px 0;
+    font-size: 14px;
+  }
+
+  .slider {
+    order: 3;
+    padding: 0 4px;
+  }
+
+  .clear {
+    order: 4;
+    margin-top: 6px;
+  }
+}
+
+/* ---------- compact side panel: short landscape screens ----------
+   Graph on the left, a wider panel on the right with the sliders in two columns, so the whole
+   panel still fits without scrolling on a landscape phone (844 x 390). */
+
+@media (orientation: landscape) and (max-height: 640px) and (min-width: 700px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 8px 8px;
+  }
+
+  .title {
+    height: 36px;
+    margin: 0 -8px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .graph-card {
+    min-height: 0;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 6px 16px;
+    padding: 10px 14px;
+  }
+
+  .group,
+  .group:nth-of-type(3) {
+    display: contents;
+  }
+
+  .group-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shape-switch {
+    grid-column: 1 / -1;
+    order: 1;
+    height: 50px; /* radios inside are 44 px or more after padding and border */
+  }
+
+  .slider {
+    order: 2;
+  }
+
+  .readout {
+    order: 3;
+    align-self: center;
+    font-size: 13px;
+  }
+
+  .clear {
+    order: 4;
+    margin-top: 0;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shape-switch label::before,
+  .clear {
+    transition: background-color 0.12s ease;
+  }
 }
