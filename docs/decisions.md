@@ -1,0 +1,50 @@
+# Decisions log: Fourier Waveform Explorer
+
+Settled points from problem discovery. Where a decision changes the spec, the
+spec passage is marked *Amended: see D-xx*.
+
+| ID | Topic | Decision |
+|----|-------|----------|
+| D-01 | Users | Students learning Fourier series and transforms. |
+| D-02 | Platforms | Must work on PCs, and on phones and tablets (iOS and Android). Everything must be usable by touch as well as mouse. |
+| D-03 | Original waveform | There is no freehand drawing. The original is always one of two ideal waveforms (see D-13). *Amends spec §1.* |
+| D-04 | Amplitude | Amplitude is the peak value of the waveform. |
+| D-05 | DC offset | The user can add a vertical offset (DC) to the original waveform. *Amends spec §2.* |
+| D-06 | Main view | The interface is mostly one graph. It shows the original waveform in one colour and the Fourier approximation in another, overlaid so the match is visible. |
+| D-07 | Live updates | Everything updates live. There is no Compute button, and the approximation recalculates as soon as any input changes. *Amends spec §3.* |
+| D-08 | Harmonic count | N is set with a slider from 1 to 20. Fewer harmonics give a visibly worse match. *Amends spec §3.* |
+| D-09 | No per-harmonic editing | The user cannot edit a harmonic's amplitude or phase, and cannot switch individual harmonics on or off. The tool computes them, and the user's only control over the series is N. *Removes spec §4 and the toggling example in §5.* |
+| D-10 | Clear | A Clear button empties the graph so the user can start over with a new waveform. |
+| D-11 | No saving, English, metric | There is no saving, the interface is in English, and units are metric (seconds, Hz). |
+| D-12 | No preview pane | There is no separate preview step. The graph shows the current waveform and its approximation directly. |
+| D-13 | Waveforms | Exactly two waveforms can be chosen: triangle and square. "Sawtooth" in discussion meant triangle, and there is no separate sawtooth. They are called waveforms, not presets. |
+| D-14 | Amplitude and offset controls | Amplitude and offset are each set with a slider. Amplitude ranges from 0 to 10. |
+| D-15 | Clear and empty state | Clear resets everything: no waveform is selected and every setting returns to unset. With no waveform selected, nothing is drawn and no Fourier series is shown. *Proposed:* the app opens in this same empty state. |
+| D-16 | Periods shown | The graph shows 3 periods. |
+| D-17 | Markers | The time axis is marked at each quarter of the waveform's cycle (0, T/4, T/2, 3T/4, T). The amplitude is also marked. |
+| D-18 | Frequency, not duration | The student sets the frequency in Hz with a slider, from 1 to 10 Hz, instead of a duration in seconds. The frequency covers one complete cycle, so T = 1/f. *Amends spec §2.* |
+| D-19 | Centring | With the offset at 0, the waveform swings from −A to +A. The offset moves the whole waveform up or down. |
+| D-20 | ~~Level during the pause~~ | *Withdrawn by D-21.* |
+| D-21 | No pause | The pause between cycles is removed from the product entirely. The waveform is a pure, continuous triangle or square wave. *Removes the pause from spec §2 and §3.* |
+| D-22 | Offset range | The offset slider ranges from −2 to +2. |
+| D-23 | Default values | When a waveform is picked, the settings start at amplitude 1, offset 0, frequency 1 Hz and N = 7. (N = 11 was mentioned, then changed to 7.) |
+| D-24 | Switching waveform | Switching between triangle and square resets every setting to the defaults in D-23. |
+| D-25 | Delivery as a static website | The product is a static website that can be served directly by GitHub Pages. Students open it from a web link, with nothing to install and no server-side processing. Raised during `/spec-to-backlog`; a constraint for `/architecture-options`. *Amends spec Purpose.* |
+
+## Proposed defaults (accepted unless overridden)
+
+- PD-1: A single person uses the tool on their own. No accounts, no saving, no sharing, no export.
+- PD-5: The overshoot near jumps (Gibbs phenomenon) is correct behaviour and must be visible, not smoothed away.
+- PD-6: The amplitude axis fits both curves, including overshoot. Neither curve is clipped.
+- PD-7: The time axis shows seconds and always spans exactly 3 cycles, so its scale changes with frequency (3 s at 1 Hz, 0.3 s at 10 Hz).
+- PD-8: At t = 0, the square wave starts at +A and drops at T/2, and the triangle starts at −A and peaks at T/2.
+- PD-9: An amplitude of 0 is allowed. Both curves are then a flat line at the offset.
+
+## Still open
+
+None. Discovery closed on 2026-11-29.
+## Parked for later
+
+- How the coefficients are computed: for `/architecture-options`. The user expects an existing library to do it. Worth weighing there: ideal triangle and square waves have known closed-form coefficients, so a library may not be needed.
+- Plotting technology, and how it runs across PC, iOS and Android: for `/architecture-options` to propose.
+- Layout of the graph and the controls (for `/ui-first-cut`).
