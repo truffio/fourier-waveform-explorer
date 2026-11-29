@@ -135,6 +135,8 @@ flowchart LR
 
 ## 6. Tasks
 
+Each task has its own issue: T1 #45, T2 #46, T3 #47, T4 #48, T5 #49, T6 #50, T7 #51, T8 #52, T9 #53 (labels `task` and `wave: N`).
+
 | ID | Title | WS | Wave | Depends on | Model | Effort | Features | Test objectives |
 |---|---|---|---|---|---|---|---|---|
 | T1 | Contract and skeleton | WS-0 | 0 | none | claude-opus-5-5 | high | all | none |
