@@ -60,7 +60,7 @@ def graph(x, y, w, h, active, compact=False, callouts=True):
     Y = lambda v: py + (ymax - v) / (ymax - ymin) * ph
     fs = 11 if compact else 13
     # legend
-    if active:
+    if False:  # no legend (D-35)
         lx = x + 16
         g.append(line(lx, y + 22, lx + 26, y + 22, INK, 2))
         g.append(text(lx + 32, y + 26, "Original (colour 1)", fs))

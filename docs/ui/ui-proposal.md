@@ -46,7 +46,7 @@ stateDiagram-v2
 **Elements** (numbers match the orange callouts):
 
 1. **Waveform choice**: a two-way switch, Triangle or Square, with always exactly one selected. Square is selected when the explorer opens (D-28). Switching resets every setting to the defaults (D-24).
-2. **Graph legend**: tells the two curves apart, *Original* and *Fourier, N = 7*. The legend shows the current N. In the real product the curves use two distinct colours (D-06). The wireframe uses solid and dashed lines instead.
+2. ~~**Graph legend**~~: removed (D-35). The two curves are told apart by colour only (D-06); the wireframe shows them as solid and dashed lines.
 3. **Time markers**: a tick at every quarter cycle across all 3 cycles. Seconds are labelled at each cycle boundary, and T/4, T/2, 3T/4 and T are labelled under the first cycle (D-27). The axis always spans 3 cycles (PD-7).
 4. **Amplitude markers**: dotted lines at +A and −A, labelled with their values. They follow the offset.
 5. **Overshoot near the jumps** (Gibbs phenomenon): always visible. The vertical axis fits both curves (PD-5, PD-6).
