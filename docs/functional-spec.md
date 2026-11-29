@@ -24,6 +24,9 @@ between cycles (*see D-16*). The time axis is marked at each quarter of the
 cycle (0, T/4, T/2, 3T/4, T), and the amplitude is marked (*Amended: see D-17*).
 ~~Until a waveform is chosen, the graph is empty.~~ The explorer opens with the square wave selected and the defaults applied, so curves show straight away (*Amended: see D-28*).
 
+*Increment 2:* a third waveform, the trapezoid (a square wave with sloped edges,
+each edge lasting T/8), can also be chosen. *Amended: see D-37, D-38.*
+
 ## 2. Adjust amplitude and frequency
 
 The user sets, with sliders (*Amended: see D-14, D-18*):
@@ -57,6 +60,13 @@ When a waveform is picked, the settings start at amplitude 1, offset 0, frequenc
 setting to these defaults (*see D-24*).
 
 A Clear button puts everything back to the opening state: the square wave with the defaults (*Amended: see D-10, D-28*).
+
+### Equation on demand (increment 2)
+
+A "Show equation" button opens a panel over the graph showing the Fourier series
+formula for the current waveform, both in general form and with the current numbers
+filled in. It follows the sliders live. Pressing the button again hides it.
+*Amended: see D-36.*
 
 ## 4. Explore individual harmonics
 

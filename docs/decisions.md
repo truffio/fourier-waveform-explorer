@@ -40,6 +40,10 @@ spec passage is marked *Amended: see D-xx*.
 | D-33 | Light testing, one browser | Testing is kept light: enough to see how tests fit into the process, not thorough coverage. Only one browser is tested: Chrome (Chromium driven by Playwright), at desktop size and at phone size with touch emulation. Other browsers and real devices are not tested. |
 | D-34 | Period with two decimals | The readout shows the period with two decimals (e.g. "Period T = 0.25 s" at 4 Hz). Other numbers keep one decimal. *Amends D-29.* |
 | D-35 | No legend | The graph has no legend. The two curves are told apart by their colours only, and N is shown by the harmonics slider. *Amends feature #6 and the UI proposal (element 2 removed).* |
+| D-36 | Equation on demand | A "Show equation" toggle button opens a panel over the graph with (1) the general Fourier series formula for the current waveform and (2) the same series written out with the current numbers (amplitude, offset, frequency and the N harmonics). It updates live while sliders move. Pressing the button again ("Hide equation") closes it. Requested 2026-11-29 (increment 2). *Amends spec §3.* |
+| D-37 | Third waveform: trapezoid | A trapezoid is added as a third waveform, alongside triangle and square: a square wave with sloped edges. Requested 2026-11-29 (increment 2). *Amends D-13 and spec §1.* |
+| D-38 | Trapezoid shape | Flat at +A and −A, with straight edges each lasting T/8, centred on t = 0 and t = T/2 (so it crosses the offset rising at t = 0 and falling at T/2, aligned with the square wave of PD-8). Amplitude, offset and frequency work as for the other waveforms. The edge length is fixed (no slider). |
+| D-39 | Increment 2 process | The two new features go through the full skills pipeline: backlog, UI first cut, test objectives, implementation plan (approved by merging its pull request), then implement. The architecture (D-30) is unchanged. |
 
 ## Proposed defaults (accepted unless overridden)
 
