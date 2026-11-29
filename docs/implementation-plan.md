@@ -207,7 +207,7 @@ Some objectives also get a secondary check at another level: #38 end-to-end, #35
 
 **Questions for the reviewer:**
 
-- **Q1, Pages source:** pending (see the pull request discussion).
+- **Q1, Pages source:** approved. T9 switches the Pages source to GitHub Actions.
 - Settled in review: no legend (D-35); period with two decimals (D-34); the test balance is accepted.
 
 ## 10. How to run
