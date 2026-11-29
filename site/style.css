@@ -1,0 +1,31 @@
+/* Fourier Waveform Explorer: minimal shell (T1).
+   Owner: WS-shell (T5), which adds the responsive layout (graph beside the panel on wide screens,
+   graph on top on portrait phones, D-26), the two-way shape switch and 44 px touch areas (D-32). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+.explorer {
+  padding: 16px;
+}
+
+#graph {
+  display: block;
+  width: 100%;
+  height: 320px;
+}
