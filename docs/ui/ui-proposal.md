@@ -57,7 +57,7 @@ stateDiagram-v2
 
    Each shows its current value, and both curves update while the thumb moves (D-07).
 7. **Harmonics slider**: N from 1 to 20, set apart under *Fourier series* on PC. The approximation updates while the thumb moves (D-09).
-8. **Readout**: *Period T = 1.0 s · DC = 0.0*, shown on every device. All numbers have one decimal (D-29).
+8. **Readout**: *Period T = 1.00 s · DC = 0.0*, shown on every device. The period has two decimals, other numbers one (D-29, D-34).
 9. **Clear**: puts everything back to the opening state, square wave with the defaults, with no confirmation (D-28).
 
 **Features served:** #3, #4, #5, #6, #7, #8.

@@ -179,7 +179,7 @@ def pc(active):
     b.append(slider(ix, yy2 + 34, iw, *HARM, enabled=active))
     b.append(callout(px + pw - 2, yy2 + 56, 7))
     if active:
-        b.append(text(ix, yy2 + 128, "Period T = 1.0 s   ·   DC = 0.0", 13, fill=MID))
+        b.append(text(ix, yy2 + 128, "Period T = 1.00 s   ·   DC = 0.0", 13, fill=MID))
         b.append(callout(px + pw - 2, yy2 + 124, 8))
     b.append(button(ix, 796, iw, 48, "Clear", active))
     b.append(callout(px + pw - 2, 820, 9))
@@ -199,7 +199,7 @@ def phone_a(active):
     b.append(graph(8, 60, W - 16, 330, active, compact=True))
     b.append(segmented(16, 404, W - 32, 44, "Square" if active else None, 14))
     b.append(callout(W - 12, 426, 1))
-    b.append(text(24, 476, "Period T = 1.0 s  ·  DC = 0.0", 13, fill=MID))
+    b.append(text(24, 476, "Period T = 1.00 s  ·  DC = 0.0", 13, fill=MID))
     b.append(callout(W - 12, 471, 8))
     y0 = 506
     for i, s in enumerate(SLIDERS + [HARM]):

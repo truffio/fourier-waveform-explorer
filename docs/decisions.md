@@ -33,7 +33,12 @@ spec passage is marked *Amended: see D-xx*.
 | D-26 | Phone layout | Phones and tablets in portrait use layout A: graph on top, all controls visible below, with no scrolling. Layout B (settings folded) is rejected. From `/ui-first-cut`. |
 | D-27 | Time markers in detail | A tick at every quarter cycle across all 3 cycles. Seconds are labelled at cycle boundaries, and T/4, T/2, 3T/4 and T under the first cycle. Details D-17. |
 | D-28 | No empty state | The explorer opens with Square selected and the defaults applied (A 1, offset 0, 1 Hz, N 7), so curves show straight away. The waveform switch always has exactly one of its two positions selected. Clear returns to this same opening state (confirmed). *Supersedes D-15; amends features #3, #4, #7.* |
-| D-29 | Readout | A line shows the period and DC value (e.g. "Period T = 1.0 s · DC = 0.0") on every device. All displayed numbers use one decimal. |
+| D-29 | Readout | A line shows the period and DC value (e.g. "Period T = 1.0 s · DC = 0.0") on every device. All displayed numbers use one decimal. *Period amended by D-34.* |
+| D-30 | Architecture | Option A: plain HTML, CSS and JavaScript (ES modules) drawing on a Canvas, closed-form Fourier series, no build step, published as is by GitHub Pages. Chosen because simplicity matters most: the project is as much a trial of the skills workflow as an app. Accepted risk: no type checking and less structure for parallel agents. See `docs/architecture-options.md`. |
+| D-31 | "Immediate" | An update counts as immediate if it appears within 100 ms of the slider moving (as fast as possible without jamming the device). |
+| D-32 | Readability and touch | Graph text is at least 11 px high and readable without zooming on a 390 px wide screen. Touch areas are at least 44 × 44 px. |
+| D-33 | Light testing, one browser | Testing is kept light: enough to see how tests fit into the process, not thorough coverage. Only one browser is tested: Chrome (Chromium driven by Playwright), at desktop size and at phone size with touch emulation. Other browsers and real devices are not tested. |
+| D-34 | Period with two decimals | The readout shows the period with two decimals (e.g. "Period T = 0.25 s" at 4 Hz). Other numbers keep one decimal. Halves round up (8.0 Hz: 0.125 s shows as "0.13 s"), a proposed default. *Amends D-29.* |
 
 ## Proposed defaults (accepted unless overridden)
 

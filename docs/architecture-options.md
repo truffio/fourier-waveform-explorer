@@ -219,4 +219,16 @@ flowchart LR
 
 ## Decision
 
-Pending.
+**Chosen: Option A (Simple)** on 2026-11-29 (D-30).
+
+**Reasons:** simplicity comes first. The project is as much a trial of the skills workflow
+(discovery, backlog, UI, test objectives, plan, implement) as an app, so the smallest thing that
+fully meets the requirements is the right fit.
+
+**Testing within A (D-33):** kept light. Node's built-in test runner checks the maths module, and
+Playwright drives Chrome only (desktop size, and phone size with touch emulation) for a few
+end-to-end checks. A `package.json` is needed only for the test tools. The site itself stays
+three plain files, with nothing to build.
+
+**Accepted risks:** no type checking; less structure for parallel agents; hand-written axis and
+marker drawing.

@@ -47,7 +47,7 @@ the feature they verify. They state *what* must be demonstrated; procedures are 
 
 ### #9 See the period and DC value at a glance
 
-- #38 TO: The readout shows the correct period and DC value with one decimal *(Main flow)*
+- #38 TO: The readout shows the correct period (two decimals) and DC value (one decimal) *(Main flow)*
 - #39 TO: The readout updates live and is visible on every device *(Context (device/language/accessibility))*
 
 ## Cross-cutting features
@@ -55,7 +55,7 @@ the feature they verify. They state *what* must be demonstrated; procedures are 
 ### #8 Use the explorer on a phone, tablet or PC
 
 - #33 TO: Student opens the explorer from a web link with nothing to install *(Main flow)*
-- #34 TO: The explorer works in current browsers on PC, iOS and Android *(Context (device/language/accessibility))*
+- #34 TO: The explorer works in Chrome on a desktop and on a phone-sized touch screen *(Context (device/language/accessibility))*
 - #35 TO: Every control works by touch and by mouse, precisely enough by finger *(Context (device/language/accessibility))*
 - #36 TO: The explorer keeps working without a network connection once loaded *(Failure & recovery)*
 - #37 TO: All text in the explorer is in English *(Context (device/language/accessibility))*
@@ -85,18 +85,19 @@ Every acceptance criterion of #3 to #10 is covered by at least one objective. Ep
 have no objectives of their own; they are covered through their features. #8's criterion
 "phone in portrait… without zooming" is covered by the #10 objective on the portrait layout.
 
-## Criteria sharpened (proposed wording, to accept or change)
+## Criteria sharpened (accepted 2026-11-29)
 
-These criteria were too vague to check as written. The objectives use the proposed wording below.
+These criteria were too vague to check as written. The wording below was accepted (D-31, D-32, D-33).
 
 | Feature | Original criterion | Proposed wording |
 |---|---|---|
-| #5 | "The update feels immediate on a phone as well as on a PC." | Each update appears within 100 ms of the slider moving, at N = 20 and 10 Hz, on a named mid-range phone and on a PC. |
+| #5 | "The update feels immediate on a phone as well as on a PC." | Each update appears within 100 ms of the slider moving, at N = 20 and 10 Hz, in Chrome at desktop size and at phone size with touch emulation (D-31, D-33). |
 | #6 | "The graph is readable on a phone screen as well as on a PC." | On a phone about 390 px wide in portrait, every label and the legend can be read without zooming; text on the graph is at least 11 px high. |
-| #8 | "It works in current browsers on…" | It works in the latest two versions of Chrome, Edge, Firefox and Safari on desktop, Safari on iOS/iPadOS, and Chrome on Android. |
+| #8 | "It works in current browsers on…" | It works in Chrome on a PC and in Chrome with a phone-sized touch screen. Only Chrome is tested (D-33). |
 | #10 | "Controls are large enough to use by finger on a phone." | Each control's touch area is at least 44 × 44 px. |
 
 ## Notes
 
-- Period rounding (#9): with one decimal, some frequencies round to the same period (e.g. 6.7 Hz and 7.0 Hz both show 0.1 s), and exact halfway cases need a rounding rule: 4.0 Hz gives T = 0.25 s, which shows as 0.3 s with normal rounding or 0.2 s with round-half-to-even. The objectives avoid 4.0 Hz for the readout; the rule should be settled before the procedure is written.
+- Period rounding (#9): settled by D-34. The period shows two decimals (4.0 Hz gives "Period T = 0.25 s"), and halves round up: 8.0 Hz gives T = 0.125 s, shown as "0.13 s" (proposed default, D-34).
+- Testing is deliberately light (D-33): one browser (Chrome), desktop and phone-sized emulation, no real devices.
 - No objectives for concurrency or permissions between users: there is one role and no shared state (D-01, PD-1).
