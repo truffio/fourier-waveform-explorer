@@ -98,6 +98,8 @@ export function drawGraph(canvas, state, curves)
 | `readout` | `<p>` | `readoutText(state)` |
 | `graph` | `<canvas>` | Data attributes as above. |
 | `clear` | `<button>` | No confirmation (D-15, D-28). |
+| `graph-card` | container (`<section>`) | Holds `#graph`. Added in T1 so layout tests can measure the graph area. |
+| `panel` | container (`<section>`) | The control panel: switch, sliders, readout and Clear. Added in T1 for layout tests. |
 
 ## 4. Workstreams and ownership
 
