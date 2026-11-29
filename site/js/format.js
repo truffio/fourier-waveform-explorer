@@ -11,6 +11,13 @@
 /** The minus sign used in all displayed numbers (U+2212). */
 export const MINUS = '−';
 
+/** toFixed with the U+2212 minus; values that round to zero (including -0) carry no sign. */
+function fixed(x, digits) {
+  const text = x.toFixed(digits);
+  if (text.charCodeAt(0) !== 45) return text; // not negative
+  return /[1-9]/.test(text) ? MINUS + text.slice(1) : text.slice(1);
+}
+
 /**
  * One decimal: 1 → "1.0", -1.4 → "−1.4" (U+2212), 0.05 → "0.1", -0.04 → "0.0".
  * Used for amplitude, offset, frequency (without unit), DC and the amplitude marker labels.
@@ -18,7 +25,7 @@ export const MINUS = '−';
  * @returns {string}
  */
 export function formatOne(x) {
-  throw new Error('not implemented');
+  return fixed(x, 1);
 }
 
 /**
@@ -27,7 +34,7 @@ export function formatOne(x) {
  * @returns {string}
  */
 export function formatPeriod(T) {
-  throw new Error('not implemented');
+  return fixed(T, 2);
 }
 
 /**
@@ -40,5 +47,5 @@ export function formatPeriod(T) {
  * @returns {string}
  */
 export function readoutText(state) {
-  throw new Error('not implemented');
+  return `Period T = ${formatPeriod(1 / state.frequency)} s · DC = ${formatOne(state.offset)}`;
 }
