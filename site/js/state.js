@@ -64,5 +64,95 @@ export const RANGES = Object.freeze({
  * @returns {Store}
  */
 export function createStore(initial = DEFAULTS) {
-  throw new Error('not implemented');
+  /** @type {ExplorerState} */
+  let state = { ...DEFAULTS };
+  const subscribers = new Set();
+
+  for (const key of NUMERIC_KEYS) {
+    if (initial && key in initial) {
+      const value = toNumber(initial[key]);
+      if (value !== null) state[key] = normalise(key, value);
+    }
+  }
+  if (initial && isShape(initial.shape)) state.shape = initial.shape;
+
+  function snapshot() {
+    return { ...state };
+  }
+
+  function notify() {
+    // Iterate over a copy so unsubscribing inside a callback is safe.
+    for (const fn of [...subscribers]) fn(snapshot());
+  }
+
+  /** Applies `next` (a full state) and notifies only if something changed. */
+  function commit(next) {
+    const changed = NUMERIC_KEYS.some((k) => next[k] !== state[k]) || next.shape !== state.shape;
+    if (!changed) return;
+    state = next;
+    notify();
+  }
+
+  return {
+    get: snapshot,
+
+    setShape(shape) {
+      if (!isShape(shape) || shape === state.shape) return;
+      commit({ ...DEFAULTS, shape });
+    },
+
+    set(key, value) {
+      if (!NUMERIC_KEYS.includes(key)) return;
+      const number = toNumber(value);
+      if (number === null) return;
+      commit({ ...state, [key]: normalise(key, number) });
+    },
+
+    clear() {
+      commit({ ...DEFAULTS });
+    },
+
+    subscribe(fn) {
+      subscribers.add(fn);
+      return () => {
+        subscribers.delete(fn);
+      };
+    },
+  };
+}
+
+const NUMERIC_KEYS = Object.freeze(['amplitude', 'offset', 'frequency', 'harmonics']);
+
+/** @param {unknown} shape @returns {shape is Shape} */
+function isShape(shape) {
+  return shape === 'square' || shape === 'triangle';
+}
+
+/**
+ * Converts a number or numeric string to a finite number.
+ * Returns null for NaN, Infinity, '' and whitespace-only strings.
+ * @param {unknown} value
+ * @returns {number | null}
+ */
+function toNumber(value) {
+  if (typeof value === 'string' && value.trim() === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+/**
+ * Clamps to RANGES[key], snaps to the nearest step from min, and removes float noise.
+ * @param {keyof typeof RANGES} key
+ * @param {number} value
+ * @returns {number}
+ */
+function normalise(key, value) {
+  const { min, max, step } = RANGES[key];
+  const clamped = Math.min(max, Math.max(min, value));
+  const steps = Math.round((clamped - min) / step);
+  const decimals = Math.max(0, Math.round(-Math.log10(step)));
+  const factor = 10 ** decimals;
+  const snapped = Math.round((min + steps * step) * factor) / factor;
+  const bounded = Math.min(max, Math.max(min, snapped));
+  return bounded + 0; // + 0 turns -0 into 0
 }
