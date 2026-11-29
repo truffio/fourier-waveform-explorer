@@ -15,13 +15,13 @@ static website on GitHub Pages.
 
 ### MVP
 
-- Epic: Set up the original waveform
-  - Choose a triangle or square wave
-  - Adjust amplitude, offset and frequency
-- Epic: Explore the Fourier approximation
-  - Set the number of harmonics and see the approximation live
-  - Compare the original and the approximation on one graph
-  - Clear and start over
-- Use the explorer on a phone, tablet or PC
+- #1 Epic: Set up the original waveform
+  - #3 Choose a triangle or square wave
+  - #4 Adjust amplitude, offset and frequency
+- #2 Epic: Explore the Fourier approximation
+  - #5 Set the number of harmonics and see the approximation live
+  - #6 Compare the original and the approximation on one graph
+  - #7 Clear and start over
+- #8 Use the explorer on a phone, tablet or PC
 
-See the [issues](../../issues) and [MVP milestone](../../milestones) for details.
+See the [issues](https://github.com/truffio/fourier-waveform-explorer/issues) and the [MVP milestone](https://github.com/truffio/fourier-waveform-explorer/milestones) for details.
