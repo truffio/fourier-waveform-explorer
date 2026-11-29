@@ -19,7 +19,7 @@ spec passage is marked *Amended: see D-xx*.
 | D-12 | No preview pane | There is no separate preview step. The graph shows the current waveform and its approximation directly. |
 | D-13 | Waveforms | Exactly two waveforms can be chosen: triangle and square. "Sawtooth" in discussion meant triangle, and there is no separate sawtooth. They are called waveforms, not presets. |
 | D-14 | Amplitude and offset controls | Amplitude and offset are each set with a slider. Amplitude ranges from 0 to 10. |
-| D-15 | Clear and empty state | Clear resets everything: no waveform is selected and every setting returns to unset. With no waveform selected, nothing is drawn and no Fourier series is shown. *Proposed:* the app opens in this same empty state. |
+| D-15 | ~~Clear and empty state~~ | *Superseded by D-28: there is no empty state.* |
 | D-16 | Periods shown | The graph shows 3 periods. |
 | D-17 | Markers | The time axis is marked at each quarter of the waveform's cycle (0, T/4, T/2, 3T/4, T). The amplitude is also marked. |
 | D-18 | Frequency, not duration | The student sets the frequency in Hz with a slider, from 1 to 10 Hz, instead of a duration in seconds. The frequency covers one complete cycle, so T = 1/f. *Amends spec §2.* |
@@ -30,6 +30,10 @@ spec passage is marked *Amended: see D-xx*.
 | D-23 | Default values | When a waveform is picked, the settings start at amplitude 1, offset 0, frequency 1 Hz and N = 7. (N = 11 was mentioned, then changed to 7.) |
 | D-24 | Switching waveform | Switching between triangle and square resets every setting to the defaults in D-23. |
 | D-25 | Delivery as a static website | The product is a static website that can be served directly by GitHub Pages. Students open it from a web link, with nothing to install and no server-side processing. Raised during `/spec-to-backlog`; a constraint for `/architecture-options`. *Amends spec Purpose.* |
+| D-26 | Phone layout | Phones and tablets in portrait use layout A: graph on top, all controls visible below, with no scrolling. Layout B (settings folded) is rejected. From `/ui-first-cut`. |
+| D-27 | Time markers in detail | A tick at every quarter cycle across all 3 cycles. Seconds are labelled at cycle boundaries, and T/4, T/2, 3T/4 and T under the first cycle. Details D-17. |
+| D-28 | No empty state | The explorer opens with Square selected and the defaults applied (A 1, offset 0, 1 Hz, N 7), so curves show straight away. The waveform switch always has exactly one of its two positions selected. Clear returns to this same opening state (confirmed). *Supersedes D-15; amends features #3, #4, #7.* |
+| D-29 | Readout | A line shows the period and DC value (e.g. "Period T = 1.0 s · DC = 0.0") on every device. All displayed numbers use one decimal. |
 
 ## Proposed defaults (accepted unless overridden)
 
@@ -42,9 +46,10 @@ spec passage is marked *Amended: see D-xx*.
 
 ## Still open
 
-None. Discovery closed on 2026-11-29.
+None.
+
 ## Parked for later
 
 - How the coefficients are computed: for `/architecture-options`. The user expects an existing library to do it. Worth weighing there: ideal triangle and square waves have known closed-form coefficients, so a library may not be needed.
 - Plotting technology, and how it runs across PC, iOS and Android: for `/architecture-options` to propose.
-- Layout of the graph and the controls (for `/ui-first-cut`).
+- ~~Layout of the graph and the controls~~: done in `/ui-first-cut`, see `docs/ui/ui-proposal.md`.
