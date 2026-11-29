@@ -33,7 +33,7 @@ stateDiagram-v2
 
 ## Screen: Explorer
 
-**Status:** Agreed, except that the behaviour of Clear is pending confirmation (decisions log, Still open).
+**Status:** Agreed
 
 ![PC](wireframes/explorer-pc.svg)
 
@@ -58,7 +58,7 @@ stateDiagram-v2
    Each shows its current value, and both curves update while the thumb moves (D-07).
 7. **Harmonics slider**: N from 1 to 20, set apart under *Fourier series* on PC. The approximation updates while the thumb moves (D-09).
 8. **Readout**: *Period T = 1.0 s · DC = 0.0*, shown on every device. All numbers have one decimal (D-29).
-9. **Clear**: puts everything back to the opening state, square wave with the defaults, with no confirmation (proposed, see D-28).
+9. **Clear**: puts everything back to the opening state, square wave with the defaults, with no confirmation (D-28).
 
 **Features served:** #3, #4, #5, #6, #7, #8.
 
@@ -75,3 +75,7 @@ stateDiagram-v2
 ## Empty state
 
 **Status:** Rejected (D-28). The explorer always shows a waveform, so there is no empty state. Its wireframes were removed.
+
+## Backlog
+
+UI features created from this proposal: #9 (period and DC readout), #10 (layout that fits the screen). Features #3 to #8 link to these wireframes.
