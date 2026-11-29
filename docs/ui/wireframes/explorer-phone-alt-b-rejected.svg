@@ -4,11 +4,6 @@
 <rect x="0" y="0" width="390" height="52" rx="0" fill="#fff" stroke="#bbb" stroke-width="1"/>
 <text x="16" y="33" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="bold" fill="#222" text-anchor="start">Fourier Waveform Explorer</text>
 <rect x="8" y="60" width="374" height="460" rx="6" fill="#fff" stroke="#bbb" stroke-width="1"/>
-<line x1="24" y1="82" x2="50" y2="82" stroke="#222" stroke-width="2"/>
-<text x="56" y="86" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="start">Original (colour 1)</text>
-<line x1="174" y1="82" x2="200" y2="82" stroke="#777" stroke-width="2.5" stroke-dasharray="6 4"/>
-<text x="206" y="86" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="normal" fill="#222" text-anchor="start">Fourier, N = 7 (colour 2)</text>
-<circle cx="360" cy="82" r="11" fill="#d9480f"/><text x="360" y="86.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
 <rect x="54" y="100" width="314" height="368" rx="0" fill="#fff" stroke="#bbb" stroke-width="1"/>
 <line x1="54" y1="284.0" x2="368" y2="284.0" stroke="#777" stroke-width="1"/>
 <text x="48" y="288.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="normal" fill="#777" text-anchor="end">0</text>

@@ -38,7 +38,8 @@ spec passage is marked *Amended: see D-xx*.
 | D-31 | "Immediate" | An update counts as immediate if it appears within 100 ms of the slider moving (as fast as possible without jamming the device). |
 | D-32 | Readability and touch | Graph text is at least 11 px high and readable without zooming on a 390 px wide screen. Touch areas are at least 44 × 44 px. |
 | D-33 | Light testing, one browser | Testing is kept light: enough to see how tests fit into the process, not thorough coverage. Only one browser is tested: Chrome (Chromium driven by Playwright), at desktop size and at phone size with touch emulation. Other browsers and real devices are not tested. |
-| D-34 | Period with two decimals | The readout shows the period with two decimals (e.g. "Period T = 0.25 s" at 4 Hz). Other numbers keep one decimal. Halves round up (8.0 Hz: 0.125 s shows as "0.13 s"), a proposed default. *Amends D-29.* |
+| D-34 | Period with two decimals | The readout shows the period with two decimals (e.g. "Period T = 0.25 s" at 4 Hz). Other numbers keep one decimal. *Amends D-29.* |
+| D-35 | No legend | The graph has no legend. The two curves are told apart by their colours only, and N is shown by the harmonics slider. *Amends feature #6 and the UI proposal (element 2 removed).* |
 
 ## Proposed defaults (accepted unless overridden)
 

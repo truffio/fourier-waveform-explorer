@@ -16,7 +16,7 @@ Most of the spec doesn't affect the architecture. These parts do:
 | 2 | **Phones, tablets and PCs; touch and mouse** | D-02, #8, #10 | A responsive web page (one that rearranges itself to the screen size) with large touch-friendly sliders. A native app is unnecessary: a browser covers iOS, Android and desktop. |
 | 3 | **Live redraw while a slider moves** | D-07, #4, #5 | Recomputing and redrawing must take well under 16 ms (one screen refresh) on a mid-range phone. |
 | 4 | **Computing the Fourier series** | §3, parked topic | Must be correct, including the visible overshoot at the jumps (PD-5). |
-| 5 | **A precise, custom graph** | #6, D-17, D-27 | Quarter-cycle ticks labelled T/4 to T, ±A lines, a legend with N, axes that always fit the overshoot. Generic chart widgets need customising to do this. |
+| 5 | **A precise, custom graph** | #6, D-17, D-27 | Quarter-cycle ticks labelled T/4 to T, ±A lines, axes that always fit the overshoot. Generic chart widgets need customising to do this. |
 
 **About computing the series (driver 4).** You expected a library to do this. For these two
 waveforms, a library isn't needed. Ideal square and triangle waves have exact, textbook formulas

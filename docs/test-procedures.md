@@ -32,7 +32,6 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
   - `#amplitude`, `#offset`, `#frequency` and `#harmonics` have the values 1, 0, 1 and 7.
   - The outputs read "1.0", "0.0", "1.0 Hz" and "7".
   - `#graph` has `data-renders` ≥ 1.
-  - `#legend-n` reads "7".
 - *Execution:* automated, `tests/e2e/flows.spec.js`.
 - *Run by:* T7 (written), T8 (green).
 
@@ -114,7 +113,7 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
 **TO #20 Harmonics slider sets N from 1 to 20 and the approximation follows live**
 - *Steps:*
   1. Set harmonics to 1, then 20, then 5.
-  2. Check `#harmonics-value`, `#legend-n` and `data-harmonics` after each step.
+  2. Check `#harmonics-value` and `data-harmonics` after each step.
 - *Expected:*
   - All three agree with the slider each time.
   - `data-renders` increases on each change.
@@ -164,14 +163,13 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
 
 ## #6 Compare the original and the approximation on one graph
 
-**TO #26 Original and approximation are overlaid with a legend showing N**
+**TO #26 Original and approximation are overlaid in two colours**
 - *Steps:*
   1. Look at the graph at the defaults.
   2. Move harmonics to 12.
 - *Expected:*
-  - Both curves are on the same axes in two clearly different colours, and the legend names them.
-  - After step 2, the legend says "Fourier, N = 12".
-  - The `#legend-n` text is also asserted in `flows.spec.js` (#20).
+  - Both curves are on the same axes, in two clearly different colours. There is no legend (D-35).
+  - After step 2, the approximation changes and the harmonics slider shows 12.
 - *Execution:* manual, checklist M1. Colour and overlay are visual judgements.
 - *Run by:* T9.
 
@@ -203,7 +201,7 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
 **TO #30 The graph is readable on a phone screen**
 - *Steps:* on a real phone in portrait (the person's own), at the defaults and at 10 Hz, read every label without zooming.
 - *Expected:*
-  - Every axis label, marker label, legend entry and the readout are readable.
+  - Every axis label, marker label and the readout are readable.
   - Text looks at least as large as small body text (D-32 asks for 11 px or more; T4 enforces this in code).
 - *Execution:* manual, checklist M2.
 - *Run by:* T9.
@@ -263,10 +261,10 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
 
 **TO #38 The readout shows the correct period (two decimals) and DC value (one decimal)**
 - *Steps:*
-  - Unit: call `formatPeriod` and `readoutText` for f ∈ {1, 2, 3, 4, 8, 10} and offset ∈ {0, −1.4}.
+  - Unit: call `formatPeriod` and `readoutText` for f ∈ {1, 2, 3, 4, 10} and offset ∈ {0, −1.4}.
   - End-to-end: set frequency 4.0 and offset −1.4.
 - *Expected:*
-  - Periods "1.00", "0.50", "0.33", "0.25", "0.13" and "0.10".
+  - Periods "1.00", "0.50", "0.33", "0.25" and "0.10".
   - DC "0.0" and "−1.4".
   - Text such as "Period T = 0.25 s · DC = −1.4".
   - Amplitude and N don't change the text.
@@ -323,7 +321,7 @@ Unless stated otherwise, every end-to-end procedure starts from a fresh page loa
 
 Use your own phone in Chrome, and a PC, on the deployed site.
 
-- [ ] **M1 (#26, #12):** at the defaults, the two curves have clearly different colours and the legend names them. Switch to Triangle: the triangle starts at −A and peaks at T/2. Set N = 12: the legend says N = 12.
+- [ ] **M1 (#26, #12):** at the defaults, the two curves have clearly different colours (there is no legend). Switch to Triangle: the triangle starts at −A and peaks at T/2. Set N = 12: the approximation follows.
 - [ ] **M2 (#30):** on the phone, at the defaults and at 10 Hz, every label can be read without zooming.
 - [ ] **M3 (#33):** the Pages link opens the explorer on the phone and the PC, with nothing to install.
 - [ ] **M4 (#35):** by finger, you can set amplitude 3.0, offset −0.5, frequency 2.0 and N = 11 without fighting the sliders.

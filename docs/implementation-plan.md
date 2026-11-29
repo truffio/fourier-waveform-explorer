@@ -13,7 +13,6 @@
 - **Assumptions:**
   - Node 20 or later is available to agents and in CI.
   - The repository stays public, so Pages and Actions are free.
-  - Period rounding rounds halves up (proposed default in D-34).
 
 ## 2. Architecture recap
 
@@ -72,7 +71,7 @@ export function sampleCurves(state, count = 1500)
 
 ```js
 export function formatOne(x)        // one decimal: "1.0", "-1.4"
-export function formatPeriod(T)     // two decimals, halves round up: 0.125 → "0.13" (D-34)
+export function formatPeriod(T)     // two decimals: 0.25 → "0.25", 1/3 → "0.33" (D-34)
 export function readoutText(state)  // "Period T = 1.00 s · DC = 0.0" (D-29, D-34)
 ```
 
@@ -97,7 +96,6 @@ export function drawGraph(canvas, state, curves)
 | `amplitude`, `offset`, `frequency`, `harmonics` | `<input type="range">` | `min`, `max` and `step` from `RANGES`. |
 | `amplitude-value`, `offset-value`, `frequency-value`, `harmonics-value` | `<output>` | One decimal, Hz unit on frequency, whole number for N. |
 | `readout` | `<p>` | `readoutText(state)` |
-| `legend` | `<div>` above the canvas | HTML legend: "Original" and "Fourier, N = `<span id="legend-n">`". See question Q2. |
 | `graph` | `<canvas>` | Data attributes as above. |
 | `clear` | `<button>` | No confirmation (D-15, D-28). |
 
@@ -181,7 +179,7 @@ Front-end details the wireframes leave open: the two curve colours, the fonts an
 |---|---|---|---|
 | Fourier correctness | node:test | T2 | For both shapes and several settings, closed-form coefficients match a numerical integration of the ideal wave to 1e-6. N = 1 gives one sinusoid. Even harmonics are zero. The RMS error falls as N rises. The square-wave overshoot is about 9 % of the jump at N = 19. |
 | Original waveform | node:test | T2 | PD-8 shapes, amplitude, offset and period, and amplitude 0 giving a flat line. |
-| Formatting | node:test | T2 | One decimal. Two-decimal period with halves rounding up (0.125 → "0.13", 0.25 → "0.25", 1/3 → "0.33"). Readout text. |
+| Formatting | node:test | T2 | One decimal. Two-decimal period (0.25 → "0.25", 1/3 → "0.33"). Readout text. |
 | State rules | node:test | T3 | Defaults on create. Switching shape resets to defaults. Clear restores the defaults from any state. Clamping and step snapping. Subscribers are notified. |
 | Plot helpers | node:test | T4 | 13 ticks over 3 cycles, with quarter labels on cycle 1 only. Markers follow the offset. The value range contains both curves and the overshoot. |
 | DOM contract | Playwright | T5 | Every contract `id` exists with the right `min`, `max` and `step` (a smoke test in `tests/e2e/contract.spec.js`, owned by T7, run by T5 locally). |
@@ -209,10 +207,8 @@ Some objectives also get a secondary check at another level: #38 end-to-end, #35
 
 **Questions for the reviewer:**
 
-- **Q1, Pages source:** T9 switches the repository's Pages source to "GitHub Actions", a repository setting, and publishes the first version. Is that OK?
-- **Q2, legend:** should the legend be HTML just above the canvas rather than drawn inside it? It looks the same as the wireframe and is easier to test and read. I recommend HTML.
-- **Q3, rounding:** halves round up for the period (D-34 proposed default). Confirm?
-- **Q4, test balance:** 28 automated procedures (about 35 small tests in 8 files) and 5 manual ones. Is that light enough, or should end-to-end be trimmed further?
+- **Q1, Pages source:** pending (see the pull request discussion).
+- Settled in review: no legend (D-35); period with two decimals (D-34); the test balance is accepted.
 
 ## 10. How to run
 

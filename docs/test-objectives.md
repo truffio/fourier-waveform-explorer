@@ -34,7 +34,7 @@ the feature they verify. They state *what* must be demonstrated; procedures are 
 
 ### #6 Compare the original and the approximation on one graph
 
-- #26 TO: Original and approximation are overlaid with a legend showing N *(Main flow)*
+- #26 TO: Original and approximation are overlaid in two colours *(Main flow)*
 - #27 TO: The graph always shows exactly 3 cycles with quarter-cycle markers *(Main flow)*
 - #28 TO: Amplitude markers show +A and −A and follow the offset *(Main flow)*
 - #29 TO: Nothing is cut off and the overshoot near jumps stays visible *(Edge case)*
@@ -98,6 +98,6 @@ These criteria were too vague to check as written. The wording below was accepte
 
 ## Notes
 
-- Period rounding (#9): settled by D-34. The period shows two decimals (4.0 Hz gives "Period T = 0.25 s"), and halves round up: 8.0 Hz gives T = 0.125 s, shown as "0.13 s" (proposed default, D-34).
+- Period (#9): two decimals (D-34), e.g. 4.0 Hz gives "Period T = 0.25 s".
 - Testing is deliberately light (D-33): one browser (Chrome), desktop and phone-sized emulation, no real devices.
 - No objectives for concurrency or permissions between users: there is one role and no shared state (D-01, PD-1).
