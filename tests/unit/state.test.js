@@ -1,0 +1,236 @@
+// State rules (T3, #47): defaults, shape switching, Clear, clamping and snapping, subscribers.
+// Contract: docs/implementation-plan.md §3, docs/decisions.md D-23, D-24, D-28.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore, DEFAULTS, RANGES } from '../../site/js/state.js';
+
+const DEFAULT_SNAPSHOT = { shape: 'square', amplitude: 1, offset: 0, frequency: 1, harmonics: 7 };
+
+function changeEverything(store) {
+  store.setShape('triangle');
+  store.set('amplitude', 3);
+  store.set('offset', -1.5);
+  store.set('frequency', 4);
+  store.set('harmonics', 12);
+}
+
+test('defaults on create: square, A 1, offset 0, 1 Hz, N 7 (D-23, D-28)', () => {
+  const store = createStore();
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+  assert.deepEqual({ ...DEFAULTS }, DEFAULT_SNAPSHOT);
+});
+
+test('get() returns a snapshot that callers cannot use to mutate the store', () => {
+  const store = createStore();
+  const snap = store.get();
+  snap.amplitude = 9;
+  snap.shape = 'triangle';
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+  assert.notEqual(store.get(), store.get());
+});
+
+test('switching shape resets every setting to defaults with the new shape (D-24)', () => {
+  const store = createStore();
+  changeEverything(store);
+  assert.equal(store.get().shape, 'triangle');
+  assert.equal(store.get().amplitude, 3);
+  store.setShape('square');
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+});
+
+test('switching to the other shape from a changed square resets values and keeps the new shape', () => {
+  const store = createStore();
+  store.set('amplitude', 5);
+  store.set('harmonics', 3);
+  store.setShape('triangle');
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: 'triangle' });
+});
+
+test('selecting the current shape changes nothing and notifies nobody (D-24)', () => {
+  const store = createStore();
+  store.set('amplitude', 4);
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.setShape('square');
+  assert.equal(calls, 0);
+  assert.equal(store.get().amplitude, 4);
+});
+
+test('an unknown shape is ignored', () => {
+  const store = createStore();
+  store.set('amplitude', 4);
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.setShape('sawtooth');
+  assert.equal(calls, 0);
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, amplitude: 4 });
+});
+
+test('clear restores square and defaults from triangle with changed values (D-28)', () => {
+  const store = createStore();
+  changeEverything(store);
+  store.clear();
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+});
+
+test('clear restores defaults from square with changed values', () => {
+  const store = createStore();
+  store.set('offset', 2);
+  store.set('frequency', 10);
+  store.clear();
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+});
+
+test('clear on defaults changes nothing and notifies nobody', () => {
+  const store = createStore();
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.clear();
+  assert.equal(calls, 0);
+});
+
+test('set clamps to RANGES', () => {
+  const store = createStore();
+  store.set('amplitude', 25);
+  assert.equal(store.get().amplitude, RANGES.amplitude.max);
+  store.set('amplitude', -3);
+  assert.equal(store.get().amplitude, RANGES.amplitude.min);
+  store.set('offset', -9);
+  assert.equal(store.get().offset, -2);
+  store.set('offset', 9);
+  assert.equal(store.get().offset, 2);
+  store.set('frequency', 0.2);
+  assert.equal(store.get().frequency, 1);
+  store.set('frequency', 50);
+  assert.equal(store.get().frequency, 10);
+  store.set('harmonics', 0);
+  assert.equal(store.get().harmonics, 1);
+  store.set('harmonics', 99);
+  assert.equal(store.get().harmonics, 20);
+});
+
+test('set snaps to the 0.1 step for continuous settings and removes float noise', () => {
+  const store = createStore();
+  store.set('amplitude', 0.30000000000000004);
+  assert.equal(store.get().amplitude, 0.3);
+  store.set('amplitude', 2.36);
+  assert.equal(store.get().amplitude, 2.4);
+  store.set('offset', -1.04);
+  assert.equal(store.get().offset, -1);
+  store.set('frequency', 3.27);
+  assert.equal(store.get().frequency, 3.3);
+  store.set('offset', -0.01);
+  assert.equal(Object.is(store.get().offset, 0), true, 'no negative zero');
+});
+
+test('set snaps harmonics to whole numbers', () => {
+  const store = createStore();
+  store.set('harmonics', 4.6);
+  assert.equal(store.get().harmonics, 5);
+  store.set('harmonics', 4.4);
+  assert.equal(store.get().harmonics, 4);
+});
+
+test('set accepts numeric strings as from input.value', () => {
+  const store = createStore();
+  store.set('amplitude', '2.5');
+  assert.equal(store.get().amplitude, 2.5);
+  store.set('offset', '-0.7');
+  assert.equal(store.get().offset, -0.7);
+  store.set('harmonics', '11');
+  assert.equal(store.get().harmonics, 11);
+});
+
+test('set ignores NaN, non-numeric strings, empty strings and unknown keys', () => {
+  const store = createStore();
+  store.set('amplitude', 4);
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.set('amplitude', NaN);
+  store.set('amplitude', 'abc');
+  store.set('amplitude', '');
+  store.set('amplitude', '   ');
+  store.set('amplitude', Infinity);
+  store.set('shape', 'triangle');
+  store.set('sawtooth', 2);
+  assert.equal(calls, 0);
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, amplitude: 4 });
+});
+
+test('subscribers are called once per real change, with the new state', () => {
+  const store = createStore();
+  const seen = [];
+  store.subscribe((state) => seen.push(state));
+  store.set('amplitude', 2);
+  store.set('harmonics', 5);
+  store.setShape('triangle');
+  store.clear();
+  assert.equal(seen.length, 4);
+  assert.equal(seen[0].amplitude, 2);
+  assert.equal(seen[1].harmonics, 5);
+  assert.equal(seen[2].shape, 'triangle');
+  assert.equal(seen[2].amplitude, 1, 'shape switch notifies with reset values');
+  assert.deepEqual(seen[3], DEFAULT_SNAPSHOT);
+});
+
+test('subscribers are not called on subscribe or when nothing changes', () => {
+  const store = createStore();
+  let calls = 0;
+  store.subscribe(() => calls++);
+  assert.equal(calls, 0);
+  store.set('amplitude', 1);
+  store.set('amplitude', 1.04);
+  assert.equal(calls, 0);
+  store.set('amplitude', 99);
+  assert.equal(calls, 1);
+  store.set('amplitude', 10);
+  assert.equal(calls, 1);
+});
+
+test('the notified snapshot is a copy, not the internal state', () => {
+  const store = createStore();
+  let received = null;
+  store.subscribe((state) => {
+    received = state;
+  });
+  store.set('amplitude', 3);
+  received.amplitude = 9;
+  assert.equal(store.get().amplitude, 3);
+});
+
+test('unsubscribe stops notifications and is safe to call twice', () => {
+  const store = createStore();
+  let calls = 0;
+  const unsubscribe = store.subscribe(() => calls++);
+  store.set('amplitude', 2);
+  unsubscribe();
+  store.set('amplitude', 3);
+  unsubscribe();
+  assert.equal(calls, 1);
+});
+
+test('several subscribers each receive every change; one may unsubscribe during notification', () => {
+  const store = createStore();
+  const log = [];
+  const unsubscribeFirst = store.subscribe(() => {
+    log.push('a');
+    unsubscribeFirst();
+  });
+  store.subscribe(() => log.push('b'));
+  store.set('amplitude', 2);
+  store.set('amplitude', 3);
+  assert.deepEqual(log, ['a', 'b', 'b']);
+});
+
+test('createStore takes missing keys from DEFAULTS and normalises given values', () => {
+  const store = createStore({ amplitude: '4.26', shape: 'triangle' });
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: 'triangle', amplitude: 4.3 });
+});
+
+test('stores are independent of each other', () => {
+  const a = createStore();
+  const b = createStore();
+  a.set('amplitude', 7);
+  assert.equal(b.get().amplitude, 1);
+  assert.equal(DEFAULTS.amplitude, 1);
+});
