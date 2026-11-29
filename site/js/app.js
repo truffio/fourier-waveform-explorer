@@ -35,11 +35,15 @@ export function init(root = document) {
   const win = root.defaultView ?? window;
 
   let frame = 0;
+  let drawnWidth = -1; // CSS size of the canvas at the last render, to spot layout-driven resizes
+  let drawnHeight = -1;
   function render() {
     frame = 0;
     const state = store.get();
     syncControls(state, root);
     drawGraph(canvas, state, sampleCurves(state));
+    drawnWidth = canvas.clientWidth;
+    drawnHeight = canvas.clientHeight;
   }
   function requestRender() {
     if (!frame) frame = win.requestAnimationFrame(render);
@@ -47,6 +51,20 @@ export function init(root = document) {
 
   const unsubscribe = store.subscribe(requestRender);
   win.addEventListener('resize', requestRender);
+  win.addEventListener('orientationchange', requestRender);
+
+  // The graph card changes size with the layout (window resize, rotation, browser UI showing or hiding)
+  // and the canvas has to be redrawn to match. Only react when the size really differs from what
+  // was drawn, so the observer's initial callback does not cause a second render at start-up.
+  const card = root.querySelector('#graph-card') ?? canvas;
+  const observer =
+    typeof win.ResizeObserver === 'function'
+      ? new win.ResizeObserver(() => {
+          if (canvas.clientWidth !== drawnWidth || canvas.clientHeight !== drawnHeight) requestRender();
+        })
+      : null;
+  observer?.observe(card);
+
   requestRender();
 
   return {
@@ -55,7 +73,9 @@ export function init(root = document) {
     destroy() {
       unsubscribe();
       unbind();
+      observer?.disconnect();
       win.removeEventListener('resize', requestRender);
+      win.removeEventListener('orientationchange', requestRender);
       if (frame) win.cancelAnimationFrame(frame);
       frame = 0;
     },

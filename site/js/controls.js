@@ -2,6 +2,9 @@
 // Owner: WS-shell (T5). Contract: docs/implementation-plan.md §3 (DOM contract ids).
 // Importable from Node (no DOM access at module load); the functions need a DOM.
 
+import { formatOne, readoutText } from './format.js';
+import { RANGES } from './state.js';
+
 /** @typedef {import('./state.js').Store} Store */
 /** @typedef {import('./state.js').ExplorerState} ExplorerState */
 
@@ -20,7 +23,29 @@ export const SLIDER_KEYS = Object.freeze(['amplitude', 'offset', 'frequency', 'h
  * @returns {() => void}  removes every listener it added
  */
 export function bindControls(store, root = document) {
-  throw new Error('not implemented');
+  /** @type {Array<[EventTarget, string, EventListener]>} */
+  const bound = [];
+  const listen = (el, type, fn) => {
+    el.addEventListener(type, fn);
+    bound.push([el, type, fn]);
+  };
+
+  for (const id of ['shape-square', 'shape-triangle']) {
+    const radio = /** @type {HTMLInputElement} */ (byId(root, id));
+    listen(radio, 'change', () => {
+      if (radio.checked) store.setShape(/** @type {import('./state.js').Shape} */ (radio.value));
+    });
+  }
+  for (const key of SLIDER_KEYS) {
+    const input = /** @type {HTMLInputElement} */ (byId(root, key));
+    listen(input, 'input', () => store.set(key, input.value));
+  }
+  listen(byId(root, 'clear'), 'click', () => store.clear());
+
+  return () => {
+    for (const [el, type, fn] of bound) el.removeEventListener(type, fn);
+    bound.length = 0;
+  };
 }
 
 /**
@@ -35,5 +60,28 @@ export function bindControls(store, root = document) {
  * @returns {void}
  */
 export function syncControls(state, root = document) {
-  throw new Error('not implemented');
+  const shapeRadio = /** @type {HTMLInputElement} */ (byId(root, `shape-${state.shape}`));
+  if (!shapeRadio.checked) shapeRadio.checked = true; // unchecks the other radio of the group
+
+  for (const key of SLIDER_KEYS) {
+    const input = /** @type {HTMLInputElement} */ (byId(root, key));
+    const value = String(state[key]);
+    if (input.value !== value) input.value = value;
+    // filled part of the track, painted by style.css (--p is a percentage of the range)
+    const { min, max } = RANGES[key];
+    input.style.setProperty('--p', String(((state[key] - min) / (max - min)) * 100));
+    const text = key === 'harmonics' ? String(state[key]) : formatOne(state[key]);
+    byId(root, `${key}-value`).textContent = key === 'frequency' ? `${text} Hz` : text;
+  }
+
+  const readout = byId(root, 'readout');
+  const line = readoutText(state);
+  if (readout.textContent !== line) readout.textContent = line;
+}
+
+/** @param {Document | Element} root @param {string} id */
+function byId(root, id) {
+  const el = root.querySelector(`#${id}`);
+  if (!el) throw new Error(`Missing element #${id}`);
+  return el;
 }
