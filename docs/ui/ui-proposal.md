@@ -33,7 +33,7 @@ stateDiagram-v2
 
 ## Screen: Explorer
 
-**Status:** Agreed
+**Status:** Agreed (updated for increment 2: three-way waveform choice, equation button; see below)
 
 ![PC](wireframes/explorer-pc.svg)
 
@@ -65,6 +65,45 @@ stateDiagram-v2
 **Slider steps:** 0.1 for amplitude, offset and frequency, whole numbers for N (accepted default).
 
 ---
+
+## Increment 2: trapezoid and equation panel
+
+**Status:** Agreed (2026-11-29, D-40)
+
+Features: #55 (trapezoid), #56 (equation on demand). Decisions D-36 to D-38.
+The MVP wireframes above were regenerated with the increment 2 elements; everything
+else on the screen is unchanged.
+
+| | PC | Phone |
+|---|---|---|
+| Trapezoid selected | ![PC trapezoid](wireframes/explorer-pc-trapezoid.svg) | ![Phone trapezoid](wireframes/explorer-phone-trapezoid.svg) |
+| Equation open | ![PC equation](wireframes/explorer-pc-equation.svg) | ![Phone equation](wireframes/explorer-phone-equation.svg) |
+
+**Elements** (numbers continue the Explorer list):
+
+1. **Waveform choice** *(changed)*: now three segments, Triangle · Square · Trapezoid, on PC and phone.
+   The phone layout keeps the same height, so everything still fits at 390 × 844 without scrolling.
+10. **Show equation / Hide equation**: a toggle button in the top-right corner of the graph card.
+    It costs no extra height on phones. It reads "Hide equation" while the panel is open.
+11. **Equation panel**: an almost opaque panel over the top of the graph card.
+    - **Title:** "Fourier series: <waveform> wave, N = <n>".
+    - **General formula** for the current waveform, in a monospace font:
+      - square: `x(t) = c + (4A/π) · Σ sin(2π·k·f·t) / k`
+      - triangle: `x(t) = c − (8A/π²) · Σ cos(2π·k·f·t) / k²`
+      - trapezoid: `x(t) = c + (4A/π) · Σ [sin(kπ/8)/(kπ/8)] · sin(2π·k·f·t) / k`
+    - **Note** "k = 1, 3, 5 … ≤ N (odd harmonics only)". All three shapes have odd harmonics only.
+    - **Written-out series** with the current values, coefficients with two decimals, e.g.
+      `x(t) = 0.0 + 1.27·sin(2π·1.0·t) + 0.42·sin(2π·3.0·t) + 0.25·sin(2π·5.0·t) + 0.18·sin(2π·7.0·t)`.
+    - **Layout:**
+      - On PC it uses about the top third of the graph, so the curves stay visible below it.
+      - On phones it covers most of the graph, with one term per line and the formula wrapped.
+        At high N it scrolls inside the panel, never the page.
+    - **Live updates:** the panel follows every slider and waveform change.
+
+**Open questions:**
+
+- ~~Q-5~~ agreed: **panel placement:** the panel sits over the top of the graph. On PC the curves stay visible below it, which is what students need to link formula and curve. On phones it hides most of the graph, but the sliders stay in view, so the equation still updates live while dragging. OK?
+- ~~Q-6~~ agreed: **button placement:** the button sits in the graph card's corner rather than in the control panel, so that phones need no extra height. OK?
 
 ## Phone layout B: bigger graph, settings folded
 

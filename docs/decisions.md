@@ -44,6 +44,7 @@ spec passage is marked *Amended: see D-xx*.
 | D-37 | Third waveform: trapezoid | A trapezoid is added as a third waveform, alongside triangle and square: a square wave with sloped edges. Requested 2026-11-29 (increment 2). *Amends D-13 and spec §1.* |
 | D-38 | Trapezoid shape | Flat at +A and −A, with straight edges each lasting T/8, centred on t = 0 and t = T/2 (so it crosses the offset rising at t = 0 and falling at T/2, aligned with the square wave of PD-8). Amplitude, offset and frequency work as for the other waveforms. The edge length is fixed (no slider). |
 | D-39 | Increment 2 process | The two new features go through the full skills pipeline: backlog, UI first cut, test objectives, implementation plan (approved by merging its pull request), then implement. The architecture (D-30) is unchanged. |
+| D-40 | Increment 2 UI | The waveform choice becomes a three-way switch (Triangle · Square · Trapezoid). The Show/Hide equation toggle sits in the top-right corner of the graph card. The equation panel opens over the top of the graph: about a third of it on PC, so the curves stay visible, and most of it on phones, with one term per line, the formula wrapped and scrolling inside the panel. From `/ui-first-cut`, increment 2. |
 
 ## Proposed defaults (accepted unless overridden)
 

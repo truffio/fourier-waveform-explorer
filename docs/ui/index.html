@@ -7,14 +7,18 @@ h1 { font-size: 22px; } p { max-width: 70ch; }
 figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; }
 figcaption { font-weight: 600; margin-bottom: 8px; max-width: 720px; }
 img { display: block; max-width: 100%; height: auto; }
-figure:has(img[src*="pc-"]) img { width: 960px; }
+figure:has(img[src*="pc"]) img { width: 960px; }
 figure:has(img[src*="phone"]) img { width: 330px; }
 </style></head><body>
-<h1>Fourier Waveform Explorer: UI first cut (wireframes)</h1>
+<h1>Fourier Waveform Explorer: UI (wireframes, increment 2)</h1>
 <p>Low fidelity: greyscale, no branding. Orange numbered circles match the Elements list in
-<a href="ui-proposal.md">ui-proposal.md</a>. Curves are real: square wave, A = 1, offset 0, 1 Hz, N = 7.</p>
+<a href="ui-proposal.md">ui-proposal.md</a>. Curves and coefficients are real: A = 1, offset 0, 1 Hz, N = 7.</p>
 <div class="grid">
-<figure><figcaption>PC: as it opens (square wave, default settings, N = 7)</figcaption><img src="wireframes/explorer-pc.svg" alt="PC: as it opens (square wave, default settings, N = 7)"></figure>
-<figure><figcaption>Phone: layout A (agreed), all controls visible below the graph</figcaption><img src="wireframes/explorer-phone.svg" alt="Phone: layout A (agreed), all controls visible below the graph"></figure>
-<figure><figcaption>Phone: layout B (rejected), kept for the record</figcaption><img src="wireframes/explorer-phone-alt-b-rejected.svg" alt="Phone: layout B (rejected), kept for the record"></figure>
+<figure><figcaption>PC: as it opens (square, defaults, N = 7) with the three-way waveform choice and the equation button</figcaption><img src="wireframes/explorer-pc.svg" alt="PC: as it opens (square, defaults, N = 7) with the three-way waveform choice and the equation button"></figure>
+<figure><figcaption>PC: trapezoid selected (increment 2)</figcaption><img src="wireframes/explorer-pc-trapezoid.svg" alt="PC: trapezoid selected (increment 2)"></figure>
+<figure><figcaption>PC: equation open, panel over the top of the graph, curves still visible below</figcaption><img src="wireframes/explorer-pc-equation.svg" alt="PC: equation open, panel over the top of the graph, curves still visible below"></figure>
+<figure><figcaption>Phone: layout A with the three-way waveform choice and the equation button</figcaption><img src="wireframes/explorer-phone.svg" alt="Phone: layout A with the three-way waveform choice and the equation button"></figure>
+<figure><figcaption>Phone: trapezoid selected</figcaption><img src="wireframes/explorer-phone-trapezoid.svg" alt="Phone: trapezoid selected"></figure>
+<figure><figcaption>Phone: equation open (trapezoid), one term per line, scrolls inside the panel at high N</figcaption><img src="wireframes/explorer-phone-equation.svg" alt="Phone: equation open (trapezoid), one term per line, scrolls inside the panel at high N"></figure>
+<figure><figcaption>Phone: MVP layout B (rejected), kept for the record</figcaption><img src="wireframes/explorer-phone-alt-b-rejected.svg" alt="Phone: MVP layout B (rejected), kept for the record"></figure>
 </div></body></html>
