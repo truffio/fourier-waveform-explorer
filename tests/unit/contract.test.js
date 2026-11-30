@@ -1,12 +1,16 @@
 // Contract smoke test (T1): every module imports in Node and exports the contracted names
 // (docs/implementation-plan.md §3), and DEFAULTS / RANGES hold the agreed values.
+// Increment 2 (T10): the new exports of docs/implementation-plan-increment-2.md §3 exist with the
+// documented arity, and the new modules import in Node with no DOM access at load.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const MODULES = {
-  'state.js': { functions: ['createStore'], constants: ['DEFAULTS', 'RANGES'] },
-  'fourier.js': { functions: ['original', 'series', 'sampleCurves'], constants: [] },
-  'format.js': { functions: ['formatOne', 'formatPeriod', 'readoutText'], constants: ['MINUS'] },
+  'state.js': { functions: ['createStore'], constants: ['DEFAULTS', 'RANGES', 'SHAPES'] },
+  'fourier.js': { functions: ['original', 'series', 'sampleCurves', 'harmonicTerms'], constants: ['TRAPEZOID_EDGE'] },
+  'format.js': { functions: ['formatOne', 'formatPeriod', 'readoutText', 'formatTwo'], constants: ['MINUS'] },
+  'equation.js': { functions: ['equationContent'], constants: [] },
+  'equation-panel.js': { functions: ['bindEquationPanel'], constants: [] },
   'plot.js': { functions: ['timeTicks', 'amplitudeMarkers', 'valueRange', 'drawGraph'], constants: [] },
   'controls.js': { functions: ['bindControls', 'syncControls'], constants: ['SLIDER_KEYS'] },
   'app.js': { functions: ['init'], constants: [] },
@@ -59,4 +63,41 @@ test('the slider keys are exactly the RANGES keys', async () => {
 test('MINUS is the typographic minus sign U+2212', async () => {
   const { MINUS } = await import('../../site/js/format.js');
   assert.equal(MINUS, '−');
+});
+
+// ---------- increment 2 contract (T10) ----------
+
+test('SHAPES is the frozen list triangle, square, trapezoid (D-40)', async () => {
+  const { SHAPES } = await import('../../site/js/state.js');
+  assert.ok(Array.isArray(SHAPES));
+  assert.deepEqual([...SHAPES], ['triangle', 'square', 'trapezoid']);
+  assert.ok(Object.isFrozen(SHAPES), 'SHAPES is frozen');
+});
+
+test('TRAPEZOID_EDGE is exactly 1/8 of the period (D-38)', async () => {
+  const { TRAPEZOID_EDGE } = await import('../../site/js/fourier.js');
+  assert.equal(TRAPEZOID_EDGE, 1 / 8);
+});
+
+// Function.length counts the parameters before the first default value, so
+// bindEquationPanel(store, root = document) has length 1.
+const ARITY = [
+  ['fourier.js', 'harmonicTerms', 3], // (shape, p, n)
+  ['format.js', 'formatTwo', 1], // (x)
+  ['equation.js', 'equationContent', 1], // (state)
+  ['equation-panel.js', 'bindEquationPanel', 1], // (store, root = document)
+];
+
+for (const [file, name, arity] of ARITY) {
+  test(`${file} exports ${name} with arity ${arity}`, async () => {
+    const mod = await import(`../../site/js/${file}`);
+    assert.equal(typeof mod[name], 'function', `${file} must export function ${name}`);
+    assert.equal(mod[name].length, arity, `${name}.length`);
+  });
+}
+
+test('equation.js and equation-panel.js import in Node with no DOM', async () => {
+  assert.equal(typeof globalThis.document, 'undefined', 'the unit tests run without a DOM');
+  await assert.doesNotReject(import('../../site/js/equation.js'));
+  await assert.doesNotReject(import('../../site/js/equation-panel.js'));
 });

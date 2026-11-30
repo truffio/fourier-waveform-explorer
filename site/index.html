@@ -18,6 +18,14 @@
     <section id="graph-card" class="graph-card" aria-label="Graph">
       <canvas id="graph" role="img"
         aria-label="Graph of the original waveform and its Fourier series approximation over three cycles"></canvas>
+      <button type="button" id="equation-toggle" aria-expanded="false" aria-controls="equation-panel">Show equation</button>
+      <div id="equation-panel" hidden>
+        <p id="equation-title"></p>
+        <p id="equation-general"><span></span> <span></span></p>
+        <p id="equation-note"></p>
+        <p id="equation-values"></p>
+        <p id="equation-series"></p>
+      </div>
     </section>
 
     <section id="panel" class="panel" aria-label="Settings">
@@ -28,6 +36,8 @@
           <label for="shape-triangle">Triangle</label>
           <input type="radio" name="shape" id="shape-square" value="square" checked>
           <label for="shape-square">Square</label>
+          <input type="radio" name="shape" id="shape-trapezoid" value="trapezoid">
+          <label for="shape-trapezoid">Trapezoid</label>
         </div>
       </div>
 
