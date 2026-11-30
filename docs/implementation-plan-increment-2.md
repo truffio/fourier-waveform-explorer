@@ -224,4 +224,25 @@ The commands are unchanged from the MVP plan (section 10): `npm run test:unit`, 
 
 ## 11. Implementation notes (deviations from the plan)
 
-*To be filled in during `/implement`.*
+Recorded during `/implement` on 2026-11-30.
+
+- **Contract addition (T11):** `plot.js` exports `originalVertices(state)`, which returns `[{t, v}]`. All three shapes are drawn from these exact corner points. The triangle and square drawings are unchanged, and a test checks this.
+- **Equation text (T10/T11):**
+  - A coefficient that rounds to 0.00 gets a '+' sign, so the panel never shows "− 0.00".
+  - The panel children are `<p>` elements.
+  - Terms are separated by plain spaces.
+- **Choices left to T12 (§6):**
+  - **Panel height:** 33% of the graph card on PC (fixed, so it doesn't jump while N moves). On a phone it spans from 54 px below the top to 36 px above the bottom, about 72%. In short landscape it is 50%.
+  - **Button:** 44 px tall and at least 132 px wide. While the panel is open it is filled #ddd.
+  - **Text:** formulas in monospace, 13 px on PC and 12 px on a phone.
+- **Differences from the wireframes:**
+  - The button is 44 px tall instead of 32 to 36 px, to meet D-32. On a phone it covers about 8 px at the top right of the graph.
+  - The panel is slightly taller than drawn.
+- **Phone fit:** at 390×844 the page doesn't scroll, with the panel open or closed. At 375×667 it scrolls 29 px, the same as the MVP.
+- **Test fixes at integration (T14):**
+  - `setSettings` in `equation.spec.js` checked the panel title while the panel was closed.
+  - `dragSlider`'s fine correction swung between 2.9 and 3.1 on the phone and never settled; it is now damped.
+  - TO #69 now scrolls the panel with raw touch events, because `Input.synthesizeScrollGesture` doesn't scroll an overflowing element under mobile emulation.
+  - There were no app defects.
+- **Performance:** with the panel open on the trapezoid at N = 20 and 10 Hz, and the CPU throttled 4×, an update takes about 17 to 21 ms (median) and 36 ms at worst, against the 100 ms limit (D-31).
+

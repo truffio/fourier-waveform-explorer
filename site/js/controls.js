@@ -1,9 +1,10 @@
 // Controls: DOM inputs → store, and state → DOM (inputs, value outputs, readout).
-// Owner: WS-shell (T5). Contract: docs/implementation-plan.md §3 (DOM contract ids).
+// Owner: WS-shell (T5, T12). Contract: docs/implementation-plan.md §3 and
+// docs/implementation-plan-increment-2.md §3 (DOM contract ids).
 // Importable from Node (no DOM access at module load); the functions need a DOM.
 
 import { formatOne, readoutText } from './format.js';
-import { RANGES } from './state.js';
+import { RANGES, SHAPES } from './state.js';
 
 /** @typedef {import('./state.js').Store} Store */
 /** @typedef {import('./state.js').ExplorerState} ExplorerState */
@@ -14,7 +15,7 @@ export const SLIDER_KEYS = Object.freeze(['amplitude', 'offset', 'frequency', 'h
 /**
  * Wires the page's controls to the store. Writes only to the store, never to the DOM
  * (the DOM is updated by `syncControls`, called from app.js's render).
- * - `#shape-square` / `#shape-triangle` (`change`) → `store.setShape(value)`
+ * - each `#shape-<name>` radio, one per entry of `SHAPES` (`change`) → `store.setShape(value)`
  * - each range input (`input` event, so updates are live while dragging, D-07)
  *   → `store.set(key, input.value)`
  * - `#clear` (`click`) → `store.clear()`, with no confirmation (D-28)
@@ -30,8 +31,8 @@ export function bindControls(store, root = document) {
     bound.push([el, type, fn]);
   };
 
-  for (const id of ['shape-square', 'shape-triangle']) {
-    const radio = /** @type {HTMLInputElement} */ (byId(root, id));
+  for (const shape of SHAPES) {
+    const radio = /** @type {HTMLInputElement} */ (byId(root, `shape-${shape}`));
     listen(radio, 'change', () => {
       if (radio.checked) store.setShape(/** @type {import('./state.js').Shape} */ (radio.value));
     });

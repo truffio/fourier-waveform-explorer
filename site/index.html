@@ -6,7 +6,7 @@
   <title>Fourier Waveform Explorer</title>
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Pick a square or triangle wave and watch its Fourier series approximation match it, live.">
+  <meta name="description" content="Pick a square, triangle or trapezoid wave and watch its Fourier series approximation match it, live.">
   <!-- All asset paths are relative: the site is served at / locally and at /fourier-waveform-explorer/ on Pages. -->
   <link rel="stylesheet" href="style.css">
   <script type="module" src="js/app.js"></script>
@@ -18,6 +18,14 @@
     <section id="graph-card" class="graph-card" aria-label="Graph">
       <canvas id="graph" role="img"
         aria-label="Graph of the original waveform and its Fourier series approximation over three cycles"></canvas>
+      <button type="button" id="equation-toggle" aria-expanded="false" aria-controls="equation-panel">Show equation</button>
+      <div id="equation-panel" hidden>
+        <p id="equation-title"></p>
+        <p id="equation-general"><span></span> <span></span></p>
+        <p id="equation-note"></p>
+        <p id="equation-values"></p>
+        <p id="equation-series"></p>
+      </div>
     </section>
 
     <section id="panel" class="panel" aria-label="Settings">
@@ -28,6 +36,8 @@
           <label for="shape-triangle">Triangle</label>
           <input type="radio" name="shape" id="shape-square" value="square" checked>
           <label for="shape-square">Square</label>
+          <input type="radio" name="shape" id="shape-trapezoid" value="trapezoid">
+          <label for="shape-trapezoid">Trapezoid</label>
         </div>
       </div>
 

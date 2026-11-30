@@ -96,6 +96,7 @@ test('TO #41 On a phone in portrait everything is visible without scrolling or z
     frequency: '#frequency',
     harmonics: '#harmonics',
     clear: '#clear',
+    'equation button': '#equation-toggle',
   };
   const boxes = {};
   for (const [name, selector] of Object.entries(items)) {
@@ -106,7 +107,7 @@ test('TO #41 On a phone in portrait everything is visible without scrolling or z
     expect(b.right, `${name} right`).toBeLessThanOrEqual(390);
     expect(b.bottom, `${name} bottom`).toBeLessThanOrEqual(844);
   }
-  for (const radio of ['triangle', 'square']) {
+  for (const radio of ['triangle', 'square', 'trapezoid']) {
     const b = await box(page.locator(`label[for="shape-${radio}"]`));
     expect(b.right).toBeLessThanOrEqual(390);
     expect(b.bottom).toBeLessThanOrEqual(844);
@@ -133,14 +134,17 @@ test('TO #41 On a phone in portrait everything is visible without scrolling or z
 
 test('TO #43 Every control is always in sight and big enough for a finger', async ({ page }) => {
   // No hidden panels: no <details>, tabs or hidden elements, and every control is visible.
-  await expect(page.locator('details, summary, [role="tab"], [role="tablist"], [hidden]')).toHaveCount(0);
-  for (const selector of ['#shape-square', '#shape-triangle', '#amplitude', '#offset', '#frequency', '#harmonics', '#clear']) {
+  await expect(page.locator('details, summary, [role="tab"], [role="tablist"], [hidden]:not(#equation-panel)')).toHaveCount(0);
+  await expect(page.locator('#equation-panel')).toBeHidden(); // the one closed element: the equation panel
+  for (const selector of ['#shape-square', '#shape-triangle', '#shape-trapezoid', '#equation-toggle', '#amplitude', '#offset', '#frequency', '#harmonics', '#clear']) {
     await expect(page.locator(selector), selector).toBeVisible();
   }
 
   const touchAreas = {
     'shape option Triangle': page.locator('label[for="shape-triangle"]'),
     'shape option Square': page.locator('label[for="shape-square"]'),
+    'shape option Trapezoid': page.locator('label[for="shape-trapezoid"]'),
+    'equation button': page.locator('#equation-toggle'),
     'amplitude slider': page.locator('#amplitude'),
     'offset slider': page.locator('#offset'),
     'frequency slider': page.locator('#frequency'),

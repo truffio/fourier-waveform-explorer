@@ -17,6 +17,7 @@
 /** @typedef {import('./fourier.js').Curves} Curves */
 
 import { MINUS, formatOne as oneDecimal } from './format.js';
+import { TRAPEZOID_EDGE } from './fourier.js';
 
 /**
  * @typedef {object} TimeTick
@@ -163,6 +164,43 @@ export function drawGraph(canvas, state, curves) {
 }
 
 /**
+ * The corner points of the original waveform over the 3 drawn cycles [0, 3T], in order; the curve is the
+ * polyline through them (D-16, D-38).
+ * - Triangle: the extremes at multiples of T/2 (offset − A at t = 0, offset + A at T/2, ...).
+ * - Square: two points per half cycle, so each jump is a vertical line at a multiple of T/2.
+ * - Trapezoid: the ends of each edge (±T/16 around each zero crossing) plus the two clipped end points,
+ *   where the curve sits mid-edge at the offset: (0, offset) and (3T, offset).
+ * @param {ExplorerState} state
+ * @returns {{ t: number, v: number }[]}
+ */
+export function originalVertices(state) {
+  const T = 1 / state.frequency;
+  const { amplitude: A, offset } = state;
+  const lo = offset - A;
+  const hi = offset + A;
+  const pts = [];
+  if (state.shape === 'triangle') {
+    for (let m = 0; m <= 6; m++) pts.push({ t: (m * T) / 2, v: m % 2 === 0 ? lo : hi });
+  } else if (state.shape === 'trapezoid') {
+    const half = TRAPEZOID_EDGE / 2;
+    pts.push({ t: 0, v: offset });
+    for (let c = 0; c < 3; c++) {
+      pts.push({ t: (c + half) * T, v: hi });
+      pts.push({ t: (c + 0.5 - half) * T, v: hi });
+      pts.push({ t: (c + 0.5 + half) * T, v: lo });
+      pts.push({ t: (c + 1 - half) * T, v: lo });
+    }
+    pts.push({ t: 3 * T, v: offset });
+  } else {
+    for (let m = 0; m < 6; m++) {
+      const v = m % 2 === 0 ? hi : lo;
+      pts.push({ t: (m * T) / 2, v }, { t: ((m + 1) * T) / 2, v });
+    }
+  }
+  return pts;
+}
+
+/**
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} w  CSS width
  * @param {number} h  CSS height
@@ -303,32 +341,17 @@ function paint(ctx, w, h, dpr, state, curves) {
     }
   }
 
-  // Original waveform: exact vertices at multiples of T/2, so the square wave's jumps are vertical.
-  const { amplitude: A, offset } = state;
-  const lo = offset - A;
-  const hi = offset + A;
+  // Original waveform: exact corner points per shape (see originalVertices), so the square wave's
+  // jumps are vertical and the trapezoid's edges are straight.
   ctx.lineJoin = 'round';
   ctx.lineCap = 'butt';
   ctx.strokeStyle = COLOR_ORIGINAL;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  if (state.shape === 'triangle') {
-    for (let m = 0; m <= 6; m++) {
-      const x = xOf((m * tMax) / 6);
-      const y = yOf(m % 2 === 0 ? lo : hi);
-      if (m === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-  } else {
-    for (let m = 0; m < 6; m++) {
-      const y = yOf(m % 2 === 0 ? hi : lo);
-      const xa = xOf((m * tMax) / 6);
-      const xb = xOf(((m + 1) * tMax) / 6);
-      if (m === 0) ctx.moveTo(xa, y);
-      else ctx.lineTo(xa, y);
-      ctx.lineTo(xb, y);
-    }
-  }
+  originalVertices(state).forEach((pt, i) => {
+    if (i === 0) ctx.moveTo(xOf(pt.t), yOf(pt.v));
+    else ctx.lineTo(xOf(pt.t), yOf(pt.v));
+  });
   ctx.stroke();
 
   // Fourier approximation on top.
