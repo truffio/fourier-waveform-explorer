@@ -140,7 +140,7 @@ Wave 1 runs three agents in parallel.
 
 ## 6. Tasks
 
-The task issues are listed in the pull request.
+Task issues: T10 #71, T11 #72, T12 #73, T13 #74, T14 #75 (labels `task` and `wave: N`, milestone Increment 2). Plan pull request: #70.
 
 | ID | Title | WS | Wave | Depends on | Model | Effort | Features | Test objectives |
 |---|---|---|---|---|---|---|---|---|
