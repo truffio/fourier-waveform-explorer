@@ -30,6 +30,14 @@ test.describe('DOM contract', () => {
     const expected = {
       'shape-square': 'INPUT',
       'shape-triangle': 'INPUT',
+      'shape-trapezoid': 'INPUT',
+      'equation-toggle': 'BUTTON',
+      'equation-panel': 'DIV',
+      'equation-title': null,
+      'equation-general': null,
+      'equation-note': null,
+      'equation-values': null,
+      'equation-series': null,
       ...Object.fromEntries(SLIDERS.map((k) => [k, 'INPUT'])),
       ...Object.fromEntries(SLIDERS.map((k) => [`${k}-value`, 'OUTPUT'])),
       readout: 'P',
@@ -47,19 +55,29 @@ test.describe('DOM contract', () => {
     await expect(page.locator('#graph')).toBeVisible();
     await expect(page.locator('#graph-card #graph')).toHaveCount(1);
     await expect(page.locator('#panel #clear')).toHaveCount(1);
+    await expect(page.locator('#graph-card #equation-toggle')).toHaveCount(1);
+    await expect(page.locator('#graph-card #equation-panel')).toHaveCount(1);
+    await expect(page.locator('#equation-toggle')).toHaveAttribute('type', 'button');
+    await expect(page.locator('#equation-toggle')).toHaveAttribute('aria-controls', 'equation-panel');
+    await expect(page.locator('#equation-toggle')).toHaveAttribute('aria-expanded', 'false');
+    for (const child of ['title', 'general', 'note', 'values', 'series']) {
+      await expect(page.locator(`#equation-panel #equation-${child}`), child).toHaveCount(1);
+    }
   });
 
   test('shape radios share name="shape" and Square is checked', async ({ page }) => {
     const square = page.locator('#shape-square');
     const triangle = page.locator('#shape-triangle');
-    for (const [el, value] of [[square, 'square'], [triangle, 'triangle']]) {
+    const trapezoid = page.locator('#shape-trapezoid');
+    for (const [el, value] of [[square, 'square'], [triangle, 'triangle'], [trapezoid, 'trapezoid']]) {
       await expect(el).toHaveAttribute('type', 'radio');
       await expect(el).toHaveAttribute('name', 'shape');
       await expect(el).toHaveAttribute('value', value);
     }
     await expect(square).toBeChecked();
     await expect(triangle).not.toBeChecked();
-    await expect(page.locator('input[name="shape"]')).toHaveCount(2);
+    await expect(trapezoid).not.toBeChecked();
+    await expect(page.locator('input[name="shape"]')).toHaveCount(3);
     await expect(page.locator('input[name="shape"]:checked')).toHaveCount(1);
   });
 

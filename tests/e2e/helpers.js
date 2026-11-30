@@ -72,7 +72,9 @@ export async function readState(page) {
         ? 'square'
         : document.getElementById('shape-triangle').checked
           ? 'triangle'
-          : null,
+          : document.getElementById('shape-trapezoid').checked
+            ? 'trapezoid'
+            : null,
       checkedCount: document.querySelectorAll('input[name="shape"]:checked').length,
       inputs: {
         amplitude: val('amplitude'),
@@ -254,4 +256,56 @@ export async function dragSlider(page, testInfo, id, target, { steps = 12, onMov
     }
   }
   await pointer.up();
+}
+
+// ---------- equation panel (increment 2) ----------
+
+/** Clicks (desktop) or taps (phone) the equation toggle. */
+export async function toggleEquation(page, testInfo) {
+  const button = page.locator('#equation-toggle');
+  if (pointerMode(testInfo) === 'touch') await button.tap();
+  else await button.click();
+}
+
+/** Opens the panel if it is closed, and waits until it is open. */
+export async function openEquation(page, testInfo) {
+  if ((await readEquation(page)).open) return;
+  await toggleEquation(page, testInfo);
+  await expect.poll(async () => (await readEquation(page)).open).toBe(true);
+}
+
+/**
+ * Reads the equation toggle and panel: open state (aria-expanded and hidden), toggle text, and the
+ * text of title, general (joined parts and the parts), note, values, the head and the terms.
+ */
+export async function readEquation(page) {
+  return page.evaluate(() => {
+    const toggle = document.getElementById('equation-toggle');
+    const panel = document.getElementById('equation-panel');
+    const text = (id) => document.getElementById(id).textContent.trim();
+    const norm = (s) => s.replace(/\s+/g, ' ').trim();
+    return {
+      toggleText: toggle.textContent.trim(),
+      expanded: toggle.getAttribute('aria-expanded'),
+      hidden: panel.hidden,
+      open: toggle.getAttribute('aria-expanded') === 'true' && !panel.hidden,
+      title: text('equation-title'),
+      general: norm(document.getElementById('equation-general').textContent),
+      generalParts: [...document.querySelectorAll('#equation-general > span')].map((s) => norm(s.textContent)),
+      note: text('equation-note'),
+      values: text('equation-values'),
+      head: norm(document.querySelector('#equation-series .eq-head')?.textContent ?? ''),
+      terms: [...document.querySelectorAll('#equation-series .eq-term')].map((s) => norm(s.textContent)),
+      series: norm(document.getElementById('equation-series').textContent),
+    };
+  });
+}
+
+/** The expected title and values line for a shape name and settings (plan section 3, formatOne decimals). */
+export function expectedTitle(shape, harmonics) {
+  return `Fourier series: ${shape} wave, N = ${harmonics}`;
+}
+
+export function expectedValues({ amplitude, offset, frequency }) {
+  return `With the current values (A ${fmtOutput('amplitude', amplitude)}, offset ${fmtOutput('offset', offset)}, f ${Number(frequency).toFixed(1)} Hz):`;
 }
