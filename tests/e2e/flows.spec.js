@@ -50,6 +50,14 @@ test('TO #12 Student can switch between triangle and square and see the right sh
   await expect(graph(page)).toHaveAttribute('data-shape', 'square');
   await expect(page.locator('input[name="shape"]:checked')).toHaveCount(1);
   await expect(page.locator('#shape-triangle')).not.toBeChecked();
+
+  // Increment 2: exactly one of three radios is checked, also with the trapezoid.
+  await expect(page.locator('input[name="shape"]')).toHaveCount(3);
+  await chooseShape(page, testInfo, 'trapezoid');
+  await expect(page.locator('#shape-trapezoid')).toBeChecked();
+  await expect(page.locator('input[name="shape"]:checked')).toHaveCount(1);
+  await expect(page.locator('#shape-square')).not.toBeChecked();
+  await expect(graph(page)).toHaveAttribute('data-shape', 'trapezoid');
 });
 
 test('TO #13 Switching waveform resets all settings to the defaults', async ({ page }, testInfo) => {
@@ -130,10 +138,17 @@ test('TO #24 Students cannot edit or switch individual harmonics', async ({ page
       ranges: document.querySelectorAll('input[type="range"]').length,
       buttons: document.querySelectorAll('button').length,
       otherInputs: document.querySelectorAll('input:not([type="radio"]):not([type="range"])').length,
-      buttonId: document.querySelector('button')?.id,
+      buttonIds: [...document.querySelectorAll('button')].map((b) => b.id).sort(),
     };
   });
-  expect(counts).toEqual({ total: 7, radios: 2, ranges: 4, buttons: 1, otherInputs: 0, buttonId: 'clear' });
+  expect(counts).toEqual({
+    total: 9,
+    radios: 3,
+    ranges: 4,
+    buttons: 2,
+    otherInputs: 0,
+    buttonIds: ['clear', 'equation-toggle'],
+  });
 });
 
 test('TO #31 Clear returns the explorer to its opening state from any state', async ({ page }, testInfo) => {

@@ -21,8 +21,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('TO #18 Both curves follow the waveform sliders while they move', async ({ page }, testInfo) => {
-  // No apply or compute button: Clear is the only button.
-  await expect(page.locator('button')).toHaveCount(1);
+  // No apply or compute button: the only buttons are Clear and the equation toggle.
+  await expect(page.locator('button')).toHaveCount(2);
   await expect(page.locator('#clear')).toHaveCount(1);
 
   for (const [id, target] of [['amplitude', 10], ['offset', 2], ['frequency', 10]]) {
