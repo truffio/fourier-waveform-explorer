@@ -248,11 +248,19 @@ export async function dragSlider(page, testInfo, id, target, { steps = 12, onMov
   }
   if (exact) {
     let x = endX;
+    let gain = 1;
+    let lastSign = 0;
     for (let i = 0; i < 20; i++) {
       const current = Number(await input.inputValue());
       if (Math.abs(current - target) < step / 2) break;
-      x += ((target - current) / (max - min)) * trackW;
+      // Damped correction: halve the step after an overshoot, so a value that sits between two
+      // pixel positions (2.9 / 3.1 on a 390 px phone) still converges instead of oscillating.
+      const sign = Math.sign(target - current);
+      if (lastSign && sign !== lastSign) gain /= 2;
+      lastSign = sign;
+      x += gain * ((target - current) / (max - min)) * trackW;
       await pointer.move(x, y);
+      await nextFrames(page); // let the input event land before reading the value again
     }
   }
   await pointer.up();

@@ -38,7 +38,10 @@ async function expectEquation(page, pick, want, message) {
 async function setSettings(page, shape, values) {
   for (const [id, v] of Object.entries(values)) await setValue(page, id, v);
   await expectState(page, { shape, ...values });
-  await expectEquation(page, (e) => e.title, expectedTitle(shape, values.harmonics ?? DEFAULTS.harmonics), 'panel title');
+  // The panel is only filled in while it is open (a closed panel is never rendered).
+  if ((await readEquation(page)).open) {
+    await expectEquation(page, (e) => e.title, expectedTitle(shape, values.harmonics ?? DEFAULTS.harmonics), 'panel title');
+  }
 }
 
 const stateWithoutRenders = async (page) => {
@@ -367,13 +370,20 @@ test('TO #69 The equation panel is readable on a phone and a long series scrolls
 
     // Scroll the panel to the bottom with a real touch swipe.
     const box = await page.locator('#equation-panel').boundingBox();
+    // A finger swipe upwards, as raw touch events (Input.synthesizeScrollGesture does not scroll an
+    // overflow element under Playwright's mobile emulation).
     const client = await page.context().newCDPSession(page);
-    await client.send('Input.synthesizeScrollGesture', {
-      x: Math.round(box.x + box.width / 2),
-      y: Math.round(box.y + box.height / 2),
-      yDistance: -2000,
-      gestureSourceType: 'touch',
-    });
+    const x = Math.round(box.x + box.width / 2);
+    const y0 = Math.round(box.y + box.height - 20);
+    const point = (yy) => [{ x, y: yy, id: 1, radiusX: 8, radiusY: 8, force: 1 }];
+    for (let swipe = 0; swipe < 3; swipe++) {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(y0) });
+      for (let i = 1; i <= 10; i++) {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(y0 - i * 18) });
+        await nextFrames(page);
+      }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
     await expect
       .poll(() => page.locator('#equation-panel').evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1))
       .toBe(true);
