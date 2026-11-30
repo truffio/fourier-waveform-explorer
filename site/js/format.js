@@ -38,6 +38,17 @@ export function formatPeriod(T) {
 }
 
 /**
+ * Two decimals with the U+2212 minus, for the equation panel's coefficients (increment 2 plan §3).
+ * Values that round to zero carry no sign: never "−0.00".
+ * Examples: 4/π → "1.27", 0.0043 → "0.00", -0.8106 → "−0.81", -0.004 → "0.00".
+ * @param {number} x
+ * @returns {string}
+ */
+export function formatTwo(x) {
+  throw new Error('not implemented'); // T11
+}
+
+/**
  * The readout line (D-29, D-34). Depends only on frequency and offset:
  * `Period T = ${formatPeriod(1 / frequency)} s · DC = ${formatOne(offset)}`,
  * with a middle dot U+00B7 between single spaces.

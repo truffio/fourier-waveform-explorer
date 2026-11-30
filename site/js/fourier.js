@@ -1,5 +1,6 @@
 // Fourier maths: ideal waveforms, closed-form Fourier series and curve sampling.
-// Owner: WS-math (T2). Contract: docs/implementation-plan.md §3.
+// Owner: WS-math (T2, T11). Contract: docs/implementation-plan.md §3 and
+// docs/implementation-plan-increment-2.md §3 (trapezoid, harmonicTerms).
 // Pure functions: no DOM access, importable from Node.
 
 /** @typedef {import('./state.js').Shape} Shape */
@@ -14,9 +15,19 @@
  */
 
 /**
- * The ideal (original) waveform at time `t` seconds (PD-8, D-19, D-21).
+ * Length of each sloped edge of the trapezoid, as a fraction of the period T (D-38):
+ * each edge lasts T/8, centred on its zero crossing (±T/16 around t = 0 and t = T/2).
+ */
+export const TRAPEZOID_EDGE = 1 / 8;
+
+/**
+ * The ideal (original) waveform at time `t` seconds (PD-8, D-19, D-21, D-38).
  * - Square: `offset + A` on [0, T/2), `offset - A` on [T/2, T), repeating.
  * - Triangle: `offset - A` at t = 0, rising linearly to `offset + A` at T/2, back to `offset - A` at T.
+ * - Trapezoid: `offset ± A` on the flats, with straight edges of length TRAPEZOID_EDGE · T centred on
+ *   t = 0 (rising, from `offset − A` at −T/16 to `offset + A` at +T/16) and t = T/2 (falling, from
+ *   `offset + A` at 7T/16 to `offset − A` at 9T/16). So it is `offset + A` on [T/16, 7T/16] and
+ *   `offset − A` on [9T/16, 15T/16], and crosses `offset` at t = 0 and t = T/2, like the square.
  * Defined for any real `t` (periodic, including negative t). Amplitude 0 gives a flat line at `offset`.
  * @param {Shape} shape
  * @param {number} t  time in seconds
@@ -41,6 +52,8 @@ export function original(shape, t, p) {
  * N = 7 sums k = 1, 3, 5, 7.
  * - Square:   `offset + (4A/π) Σ_{odd k ≤ n} sin(2πkft) / k`
  * - Triangle: `offset − (8A/π²) Σ_{odd k ≤ n} cos(2πkft) / k²`
+ * - Trapezoid: `offset + (4A/π) Σ_{odd k ≤ n} [sin(kπ/8) / (kπ/8)] · sin(2πkft) / k`
+ *   (the square's coefficients times sinc(kπ/8), from the edge length T/8; D-38)
  * @param {Shape} shape
  * @param {number} t  time in seconds
  * @param {WaveParams} p
@@ -86,4 +99,34 @@ export function sampleCurves(state, count = 1500) {
     approx[i] = series(state.shape, ti, state, state.harmonics);
   }
   return { t, original: orig, approx };
+}
+
+/**
+ * One non-zero harmonic of the Fourier series: `coefficient · fn(2π · frequency · t)`.
+ * @typedef {object} HarmonicTerm
+ * @property {number} k            harmonic index (odd, 1 ≤ k ≤ n)
+ * @property {number} coefficient  signed amplitude of the term; can be negative
+ * @property {'sin' | 'cos'} fn     the function of the term
+ * @property {number} frequency    k · p.frequency, in Hz
+ */
+
+/**
+ * The terms of the truncated Fourier series, the same coefficients `series` sums, so the equation
+ * panel can never drift from the graph (increment 2 plan §2, §3).
+ * Returns one entry per odd k from 1 to n (n is the harmonic index limit N, as in `series`),
+ * in ascending k. For every shape, t, p and n:
+ * `series(shape, t, p, n) === p.offset + Σ coefficient · Math[fn](2π · frequency · t)`, to 1e-12.
+ * - Square:    coefficient `4A/(πk)`, fn `'sin'`
+ * - Triangle:  coefficient `−8A/(π²k²)`, fn `'cos'` (negative for every k when A > 0)
+ * - Trapezoid: coefficient `(4A/π) · sinc(kπ/8) / k`, with sinc(x) = sin(x)/x, fn `'sin'`
+ *   (for k ≤ 20, negative at k = 9, 11, 13 and 15 when A > 0)
+ * `frequency` is `k · p.frequency` (Hz).
+ * Example: square, A 1, f 1 Hz, n 7 → k 1, 3, 5, 7 with coefficients 1.2732…, 0.4244…, 0.2546…, 0.1819…
+ * @param {Shape} shape
+ * @param {WaveParams} p
+ * @param {number} n  whole number ≥ 1
+ * @returns {HarmonicTerm[]}
+ */
+export function harmonicTerms(shape, p, n) {
+  throw new Error('not implemented'); // T11
 }

@@ -1,8 +1,17 @@
 // Explorer state: settings, defaults, ranges, shape switching and Clear.
-// Owner: WS-state (T3). Contract: docs/implementation-plan.md §3.
+// Owner: WS-state (T3); increment 2 changes by WS-0 (T10).
+// Contract: docs/implementation-plan.md §3 and docs/implementation-plan-increment-2.md §3.
 // Pure module: no DOM access, importable from Node.
 
-/** @typedef {'square' | 'triangle'} Shape */
+/** @typedef {'triangle' | 'square' | 'trapezoid'} Shape */
+
+/**
+ * Every waveform, in display order (Triangle, Square, Trapezoid; D-40).
+ * `createStore` and `setShape` accept exactly these; anything else is ignored.
+ * Frozen: never mutate it.
+ * @type {ReadonlyArray<Shape>}
+ */
+export const SHAPES = Object.freeze(['triangle', 'square', 'trapezoid']);
 
 /**
  * @typedef {object} ExplorerState
@@ -125,7 +134,7 @@ const NUMERIC_KEYS = Object.freeze(['amplitude', 'offset', 'frequency', 'harmoni
 
 /** @param {unknown} shape @returns {shape is Shape} */
 function isShape(shape) {
-  return shape === 'square' || shape === 'triangle';
+  return SHAPES.includes(/** @type {Shape} */ (shape));
 }
 
 /**

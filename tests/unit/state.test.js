@@ -1,8 +1,10 @@
 // State rules (T3, #47): defaults, shape switching, Clear, clamping and snapping, subscribers.
-// Contract: docs/implementation-plan.md §3, docs/decisions.md D-23, D-24, D-28.
+// Increment 2 (T10, #61 rules): the third shape, trapezoid.
+// Contract: docs/implementation-plan.md §3, docs/implementation-plan-increment-2.md §3,
+// docs/decisions.md D-23, D-24, D-28, D-40.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, DEFAULTS, RANGES } from '../../site/js/state.js';
+import { createStore, DEFAULTS, RANGES, SHAPES } from '../../site/js/state.js';
 
 const DEFAULT_SNAPSHOT = { shape: 'square', amplitude: 1, offset: 0, frequency: 1, harmonics: 7 };
 
@@ -233,4 +235,114 @@ test('stores are independent of each other', () => {
   a.set('amplitude', 7);
   assert.equal(b.get().amplitude, 1);
   assert.equal(DEFAULTS.amplitude, 1);
+});
+
+// ---------- increment 2: three shapes (T10, #61) ----------
+
+function changeValues(store) {
+  store.set('amplitude', 3);
+  store.set('offset', -1.5);
+  store.set('frequency', 4);
+  store.set('harmonics', 12);
+}
+
+test('SHAPES lists the three waveforms in display order: Triangle, Square, Trapezoid (D-40)', () => {
+  assert.deepEqual([...SHAPES], ['triangle', 'square', 'trapezoid']);
+  assert.ok(Object.isFrozen(SHAPES), 'SHAPES is frozen');
+  assert.ok(SHAPES.includes(DEFAULTS.shape), 'the default shape is one of SHAPES');
+});
+
+test('DEFAULTS are unchanged by increment 2: still square (D-28)', () => {
+  assert.deepEqual({ ...DEFAULTS }, DEFAULT_SNAPSHOT);
+});
+
+test('switching to the trapezoid resets every setting to the defaults with the trapezoid (D-24)', () => {
+  for (const from of ['square', 'triangle']) {
+    const store = createStore({ shape: from });
+    changeValues(store);
+    store.setShape('trapezoid');
+    assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: 'trapezoid' }, `from ${from}`);
+  }
+});
+
+test('switching away from the trapezoid resets every setting to the defaults with the new shape (D-24)', () => {
+  for (const to of ['square', 'triangle']) {
+    const store = createStore({ shape: 'trapezoid' });
+    changeValues(store);
+    assert.equal(store.get().amplitude, 3);
+    store.setShape(to);
+    assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: to }, `to ${to}`);
+  }
+});
+
+test('every switch between two different shapes resets and notifies once', () => {
+  for (const from of SHAPES) {
+    for (const to of SHAPES) {
+      if (from === to) continue;
+      const store = createStore({ shape: from });
+      changeValues(store);
+      const seen = [];
+      store.subscribe((state) => seen.push(state));
+      store.setShape(to);
+      assert.equal(seen.length, 1, `${from} → ${to} notifies once`);
+      assert.deepEqual(seen[0], { ...DEFAULT_SNAPSHOT, shape: to }, `${from} → ${to}`);
+    }
+  }
+});
+
+test('selecting the trapezoid again while on the trapezoid changes nothing and notifies nobody', () => {
+  const store = createStore({ shape: 'trapezoid' });
+  store.set('amplitude', 4);
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.setShape('trapezoid');
+  assert.equal(calls, 0);
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: 'trapezoid', amplitude: 4 });
+});
+
+test('clear from the trapezoid returns to Square and the defaults (D-28)', () => {
+  const store = createStore();
+  store.setShape('trapezoid');
+  changeValues(store);
+  store.clear();
+  assert.deepEqual(store.get(), DEFAULT_SNAPSHOT);
+
+  const untouched = createStore({ shape: 'trapezoid' });
+  let calls = 0;
+  untouched.subscribe(() => calls++);
+  untouched.clear();
+  assert.equal(calls, 1, 'clear from the untouched trapezoid still switches to square');
+  assert.deepEqual(untouched.get(), DEFAULT_SNAPSHOT);
+});
+
+test('unknown shapes are still ignored, on the trapezoid too', () => {
+  const store = createStore({ shape: 'trapezoid' });
+  store.set('amplitude', 4);
+  let calls = 0;
+  store.subscribe(() => calls++);
+  for (const shape of ['sawtooth', 'Trapezoid', 'TRAPEZOID', 'trapezoid ', '', undefined, null, 3, ['trapezoid']]) {
+    store.setShape(/** @type {any} */ (shape));
+  }
+  assert.equal(calls, 0);
+  assert.deepEqual(store.get(), { ...DEFAULT_SNAPSHOT, shape: 'trapezoid', amplitude: 4 });
+});
+
+test('createStore accepts the trapezoid and still ignores unknown shapes', () => {
+  assert.deepEqual(createStore({ shape: 'trapezoid' }).get(), { ...DEFAULT_SNAPSHOT, shape: 'trapezoid' });
+  assert.deepEqual(createStore({ shape: 'trapezoid', harmonics: 20, offset: '-0.7' }).get(), {
+    ...DEFAULT_SNAPSHOT,
+    shape: 'trapezoid',
+    harmonics: 20,
+    offset: -0.7,
+  });
+  assert.deepEqual(createStore({ shape: 'sawtooth' }).get(), DEFAULT_SNAPSHOT);
+});
+
+test('numeric settings work on the trapezoid as on the other shapes', () => {
+  const store = createStore({ shape: 'trapezoid' });
+  store.set('amplitude', 2.36);
+  store.set('offset', 9);
+  store.set('frequency', '3.27');
+  store.set('harmonics', 20);
+  assert.deepEqual(store.get(), { shape: 'trapezoid', amplitude: 2.4, offset: 2, frequency: 3.3, harmonics: 20 });
 });
