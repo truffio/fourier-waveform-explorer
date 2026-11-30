@@ -1,5 +1,7 @@
 # Test procedures: Fourier Waveform Explorer (MVP)
 
+*Increment 2 procedures (#57 to #69): `docs/test-procedures-increment-2.md`.*
+
 One procedure per test objective (#11 to #43), grouped by feature. Testing is light by design (D-33):
 
 - **Browser:** Chrome only (Playwright Chromium).
