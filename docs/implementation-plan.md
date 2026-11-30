@@ -1,5 +1,7 @@
 # Implementation plan: Fourier Waveform Explorer (MVP)
 
+*Increment 2 (trapezoid and equation panel) is planned in `docs/implementation-plan-increment-2.md`.*
+
 *2026-11-29. Branch `plan/mvp`. Merging the plan pull request is the go-ahead for `/implement`.*
 
 ## 1. Inputs and assumptions
