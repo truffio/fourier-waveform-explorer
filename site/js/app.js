@@ -1,5 +1,5 @@
 // Entry module, loaded by index.html (`<script type="module" src="js/app.js">`).
-// Owner: WS-shell (T5). Wires store → controls and store → render via requestAnimationFrame.
+// Owner: WS-shell (T5, T12). Wires store → controls and store → render via requestAnimationFrame.
 //
 // Data flow (plan §2):  controls.js (inputs) → state.js (store) → app.js (render loop)
 //                         → fourier.js sampleCurves → plot.js drawGraph; controls.js syncControls.
@@ -12,6 +12,7 @@ import { createStore } from './state.js';
 import { sampleCurves } from './fourier.js';
 import { drawGraph } from './plot.js';
 import { bindControls, syncControls } from './controls.js';
+import { bindEquationPanel } from './equation-panel.js';
 
 /**
  * @typedef {object} App
@@ -32,6 +33,7 @@ export function init(root = document) {
   const canvas = /** @type {HTMLCanvasElement} */ (root.querySelector('#graph'));
   const store = createStore();
   const unbind = bindControls(store, root);
+  const eq = bindEquationPanel(store, root);
   const win = root.defaultView ?? window;
 
   let frame = 0;
@@ -42,6 +44,7 @@ export function init(root = document) {
     const state = store.get();
     syncControls(state, root);
     drawGraph(canvas, state, sampleCurves(state));
+    if (eq.isOpen()) eq.render(state);
     drawnWidth = canvas.clientWidth;
     drawnHeight = canvas.clientHeight;
   }
@@ -73,6 +76,7 @@ export function init(root = document) {
     destroy() {
       unsubscribe();
       unbind();
+      eq.unbind();
       observer?.disconnect();
       win.removeEventListener('resize', requestRender);
       win.removeEventListener('orientationchange', requestRender);

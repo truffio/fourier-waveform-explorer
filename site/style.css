@@ -29,6 +29,11 @@
   box-sizing: border-box;
 }
 
+/* an author `display` must never keep a [hidden] element (the closed equation panel) on screen */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -95,6 +100,112 @@ body {
   height: 100%;
 }
 
+/* ---------- equation button and panel (D-36, D-40) ----------
+   Both sit inside the graph card, over the canvas, so neither changes the page layout.
+   The button is in the top-right corner (44 px tall, D-32); the panel opens just below it over the top
+   of the graph: a third of the card on PC (so the curves stay visible), most of it on phones.
+   It scrolls inside itself; the page never scrolls. It holds text only, nothing to press. */
+
+#equation-toggle {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  z-index: 3;
+  min-width: 132px;
+  height: var(--touch);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#equation-toggle[aria-expanded="true"] {
+  background: var(--selected); /* pressed look while the panel is open, as in the wireframes */
+}
+
+#equation-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  #equation-toggle:not([aria-expanded="true"]):hover {
+    background: #f1f1f1;
+  }
+}
+
+#equation-panel {
+  position: absolute;
+  top: 54px;
+  left: 8px;
+  right: 8px;
+  z-index: 2;
+  height: 33%;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font-size: 13px;
+  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+#equation-panel p {
+  margin: 0;
+}
+
+#equation-title {
+  font-weight: 700;
+}
+
+#equation-general,
+#equation-series {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere; /* never a horizontal scrollbar, whatever the width */
+}
+
+#equation-general {
+  margin-top: 4px;
+}
+
+#equation-note,
+#equation-values {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+#equation-note {
+  margin-top: 2px;
+}
+
+#equation-values {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+#equation-series {
+  margin-top: 2px;
+}
+
+/* on PC the terms flow inline and wrap between terms, never inside one */
+.eq-head,
+.eq-term {
+  white-space: nowrap;
+}
+
 /* ---------- panel ---------- */
 
 .panel {
@@ -138,12 +249,14 @@ body {
   margin-top: auto; /* Clear sits at the bottom of the panel */
 }
 
-/* ---------- shape switch: two radios styled as one segmented control ---------- */
+/* ---------- shape switch: three radios styled as one segmented control (D-40) ----------
+   Triangle, Square, Trapezoid. Each third is 94 px or more wide even in the PC panel, so every
+   label is fully readable and a 44 px touch target. */
 
 .shape-switch {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   height: 48px;
   background: var(--card);
   border: 1px solid var(--edge);
@@ -151,11 +264,11 @@ body {
 }
 
 /* The real radio inputs lie invisibly under their label (the label takes the clicks and taps) and
-   keep native keyboard behaviour (arrow keys). Each label fills its whole half, at least 44 px high. */
+   keep native keyboard behaviour (arrow keys). Each label fills its whole third, at least 44 px high. */
 .shape-switch input {
   position: absolute;
   top: 0;
-  width: 50%;
+  width: 33.3334%;
   height: 100%;
   margin: 0;
   padding: 0;
@@ -169,7 +282,11 @@ body {
 }
 
 #shape-square {
-  left: 50%;
+  left: 33.3333%;
+}
+
+#shape-trapezoid {
+  left: 66.6667%;
 }
 
 .shape-switch label {
@@ -193,6 +310,22 @@ body {
   z-index: -1;
   border: 1px solid transparent;
   border-radius: 6px;
+}
+
+/* thin dividers between neighbouring segments, hidden next to the selected one */
+.shape-switch label:not(:first-of-type)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
+  background: var(--line);
+}
+
+.shape-switch input:checked + label::after,
+.shape-switch input:checked + label + input + label::after {
+  visibility: hidden;
 }
 
 .shape-switch input:checked + label {
@@ -439,6 +572,34 @@ input[type="range"]:active::-moz-range-thumb {
     order: 4;
     margin-top: 6px;
   }
+
+  /* equation panel: most of the graph (it stops short of the time axis labels), one term per line,
+     the two parts of the general formula on separate lines; long series scroll inside it */
+  #equation-panel {
+    height: auto;
+    bottom: 36px;
+    padding: 8px 12px;
+  }
+
+  #equation-general,
+  #equation-series {
+    font-size: 12px;
+  }
+
+  #equation-general span,
+  .eq-head,
+  .eq-term {
+    display: block;
+    white-space: normal;
+  }
+
+  #equation-general span + span {
+    padding-left: 1.2ch; /* the second part hangs under the first, as in the wireframe */
+  }
+
+  .eq-term {
+    padding-left: 1.2ch;
+  }
 }
 
 /* ---------- compact side panel: short landscape screens ----------
@@ -462,6 +623,11 @@ input[type="range"]:active::-moz-range-thumb {
 
   .graph-card {
     min-height: 0;
+  }
+
+  /* the graph card is short here: let the equation panel take up to half of it */
+  #equation-panel {
+    height: 50%;
   }
 
   .panel {
