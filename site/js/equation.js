@@ -2,7 +2,17 @@
 // Owner: WS-math (T11). Contract: docs/implementation-plan-increment-2.md §3.
 // Pure function: no DOM access, importable from Node. The panel's DOM is equation-panel.js.
 
+import { harmonicTerms } from './fourier.js';
+import { MINUS, formatOne, formatTwo } from './format.js';
+
 /** @typedef {import('./state.js').ExplorerState} ExplorerState */
+
+/** The general formula per shape, in two parts (plan §3). */
+const GENERAL = Object.freeze({
+  square: ['x(t) = c + (4A/π) ·', 'Σ sin(2π·k·f·t) / k'],
+  triangle: ['x(t) = c − (8A/π²) ·', 'Σ cos(2π·k·f·t) / k²'],
+  trapezoid: ['x(t) = c + (4A/π) ·', 'Σ [sin(kπ/8) / (kπ/8)] · sin(2π·k·f·t) / k'],
+});
 
 /**
  * The text of the equation panel. Every field is plain text (no HTML); minus signs are U+2212.
@@ -46,5 +56,18 @@
  * @returns {EquationContent}
  */
 export function equationContent(state) {
-  throw new Error('not implemented'); // T11
+  const terms = harmonicTerms(state.shape, state, state.harmonics).map((term) => {
+    const magnitude = formatTwo(Math.abs(term.coefficient));
+    // A coefficient that rounds to 0.00 takes '+', never '− 0.00'.
+    const sign = term.coefficient < 0 && magnitude !== '0.00' ? MINUS : '+';
+    return `${sign} ${magnitude}·${term.fn}(2π·${formatOne(term.frequency)}·t)`;
+  });
+  return {
+    title: `Fourier series: ${state.shape} wave, N = ${state.harmonics}`,
+    general: [...(GENERAL[state.shape] ?? GENERAL.square)],
+    note: 'k = 1, 3, 5 … ≤ N (odd harmonics only)',
+    values: `With the current values (A ${formatOne(state.amplitude)}, offset ${formatOne(state.offset)}, f ${formatOne(state.frequency)} Hz):`,
+    head: `x(t) = ${formatOne(state.offset)}`,
+    terms,
+  };
 }

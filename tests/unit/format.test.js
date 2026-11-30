@@ -1,7 +1,7 @@
 // Unit tests for format.js (T2, #46). Test objectives: #38 (readout), plus number display rules (D-29, D-34).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MINUS, formatOne, formatPeriod, readoutText } from '../../site/js/format.js';
+import { MINUS, formatOne, formatTwo, formatPeriod, readoutText } from '../../site/js/format.js';
 import { DEFAULTS } from '../../site/js/state.js';
 
 test('MINUS is the typographic minus U+2212', () => {
@@ -75,4 +75,25 @@ test('readoutText uses a middle dot between single spaces', () => {
   const text = readoutText(DEFAULTS);
   assert.ok(text.includes(' · '));
   assert.ok(!text.includes('  '));
+});
+
+test('formatTwo: two decimals, U+2212 for negatives (#64)', () => {
+  assert.equal(formatTwo(4 / Math.PI), '1.27');
+  assert.equal(formatTwo(1), '1.00');
+  assert.equal(formatTwo(0), '0.00');
+  assert.equal(formatTwo(0.4244), '0.42');
+  assert.equal(formatTwo(12.34), '12.34');
+  assert.equal(formatTwo(-0.8106), '−0.81');
+  assert.equal(formatTwo(-2.03), '−2.03');
+  assert.equal(formatTwo(10), '10.00');
+});
+
+test('formatTwo never uses the ASCII hyphen and never shows "−0.00" (#64)', () => {
+  for (const x of [-0.8106, -2.03, -10]) assert.ok(!formatTwo(x).includes('-'), `no ASCII hyphen for ${x}`);
+  assert.equal(formatTwo(-0), '0.00');
+  assert.equal(formatTwo(0.0043), '0.00');
+  assert.equal(formatTwo(-0.0043), '0.00');
+  assert.equal(formatTwo(-0.004), '0.00');
+  assert.equal(formatTwo(-0.0001), '0.00');
+  assert.equal(formatTwo(-0.005), '−0.01');
 });
