@@ -45,7 +45,7 @@ export function formatPeriod(T) {
  * @returns {string}
  */
 export function formatTwo(x) {
-  throw new Error('not implemented'); // T11
+  return fixed(x, 2);
 }
 
 /**

@@ -40,6 +40,18 @@ export function original(shape, t, p) {
   if (shape === 'square') {
     return p.offset + (phase < 0.5 ? p.amplitude : -p.amplitude);
   }
+  if (shape === 'trapezoid') {
+    // Unit trapezoid in [-1, 1]: edges of length TRAPEZOID_EDGE centred on phase 0 and 0.5.
+    const half = TRAPEZOID_EDGE / 2;
+    const slope = 1 / half;
+    let unit;
+    if (phase <= half) unit = slope * phase; // second half of the rising edge, 0 -> +1
+    else if (phase <= 0.5 - half) unit = 1; // top flat
+    else if (phase <= 0.5 + half) unit = 1 - slope * (phase - (0.5 - half)); // falling edge, +1 -> -1
+    else if (phase <= 1 - half) unit = -1; // bottom flat
+    else unit = -1 + slope * (phase - (1 - half)); // first half of the rising edge, -1 -> 0
+    return p.offset + unit * p.amplitude;
+  }
   // Triangle: unit ramp 0 -> 1 -> 0 over the cycle, mapped to -A .. +A.
   const ramp = phase < 0.5 ? 2 * phase : 2 * (1 - phase);
   return p.offset + (2 * ramp - 1) * p.amplitude;
@@ -66,6 +78,10 @@ export function series(shape, t, p, n) {
   let sum = 0;
   if (shape === 'square') {
     for (let k = 1; k <= last; k += 2) sum += Math.sin(k * w) / k;
+    return p.offset + ((4 * p.amplitude) / Math.PI) * sum;
+  }
+  if (shape === 'trapezoid') {
+    for (let k = 1; k <= last; k += 2) sum += trapezoidWeight(k) * Math.sin(k * w);
     return p.offset + ((4 * p.amplitude) / Math.PI) * sum;
   }
   for (let k = 1; k <= last; k += 2) sum += Math.cos(k * w) / (k * k);
@@ -128,5 +144,27 @@ export function sampleCurves(state, count = 1500) {
  * @returns {HarmonicTerm[]}
  */
 export function harmonicTerms(shape, p, n) {
-  throw new Error('not implemented'); // T11
+  const A = p.amplitude;
+  const last = Math.floor(n);
+  const terms = [];
+  for (let k = 1; k <= last; k += 2) {
+    let coefficient;
+    let fn = 'sin';
+    if (shape === 'square') {
+      coefficient = (4 * A) / (Math.PI * k);
+    } else if (shape === 'trapezoid') {
+      coefficient = ((4 * A) / Math.PI) * trapezoidWeight(k);
+    } else {
+      coefficient = (-8 * A) / (Math.PI * Math.PI * k * k);
+      fn = 'cos';
+    }
+    terms.push({ k, coefficient, fn, frequency: k * p.frequency });
+  }
+  return terms;
+}
+
+/** `sinc(kπ·e) / k` for the trapezoid's edge fraction e: the square's 1/k weight times the edge's sinc. */
+function trapezoidWeight(k) {
+  const x = k * Math.PI * TRAPEZOID_EDGE;
+  return Math.sin(x) / x / k;
 }

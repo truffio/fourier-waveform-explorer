@@ -3,7 +3,8 @@
 // closed-form formulas so this file does not depend on fourier.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { timeTicks, amplitudeMarkers, valueRange } from '../../site/js/plot.js';
+import { timeTicks, amplitudeMarkers, valueRange, originalVertices } from '../../site/js/plot.js';
+import { original } from '../../site/js/fourier.js';
 
 const MINUS = '−';
 const close = (a, b, eps = 1e-12) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
@@ -126,4 +127,72 @@ test('valueRange: zero amplitude gives a span of 2 around the value, plus margin
   assert.ok(max > min);
   close(min, 1.5 - 1.1, 1e-12);
   close(max, 1.5 + 1.1, 1e-12);
+});
+
+// --- Increment 2: the original curve's corner points (trapezoid drawing) ----------------------------
+
+const base = { amplitude: 1, offset: 0, frequency: 1, harmonics: 7 };
+
+test('originalVertices: trapezoid corner points are the edge ends (±T/16 around each crossing) over 3 cycles', () => {
+  const v = originalVertices({ ...base, shape: 'trapezoid' });
+  assert.equal(v.length, 14);
+  // clipped ends: mid-edge at the offset
+  assert.deepEqual(v[0], { t: 0, v: 0 });
+  assert.deepEqual(v[13], { t: 3, v: 0 });
+  for (let c = 0; c < 3; c++) {
+    const cycle = v.slice(1 + 4 * c, 5 + 4 * c);
+    const expectedT = [c + 1 / 16, c + 7 / 16, c + 9 / 16, c + 15 / 16];
+    const expectedV = [1, 1, -1, -1];
+    cycle.forEach((pt, i) => {
+      close(pt.t, expectedT[i]);
+      close(pt.v, expectedV[i]);
+    });
+  }
+  for (let i = 1; i < v.length; i++) assert.ok(v[i].t > v[i - 1].t, 'ascending in time');
+});
+
+test('originalVertices: trapezoid follows offset, amplitude and frequency; every point lies on the original', () => {
+  const state = { shape: 'trapezoid', amplitude: 2.5, offset: -1.2, frequency: 4, harmonics: 7 };
+  const v = originalVertices(state);
+  const T = 1 / state.frequency;
+  close(v[0].t, 0);
+  close(v[0].v, -1.2);
+  close(v[v.length - 1].t, 3 * T);
+  close(v[v.length - 1].v, -1.2);
+  close(v[1].t, T / 16);
+  close(v[1].v, 1.3); // offset + A
+  close(v[4].v, -3.7); // offset - A
+  // between corner points the original is a straight line, so the corner points lie on the curve
+  for (const pt of v) close(original('trapezoid', pt.t, state), pt.v, 1e-9);
+  // and the midpoint of every segment lies on the curve too (the polyline is the curve)
+  for (let i = 1; i < v.length; i++) {
+    close(original('trapezoid', (v[i].t + v[i - 1].t) / 2, state), (v[i].v + v[i - 1].v) / 2, 1e-9);
+  }
+});
+
+test('originalVertices: the trapezoid with amplitude 0 is flat at the offset', () => {
+  for (const pt of originalVertices({ ...base, shape: 'trapezoid', amplitude: 0, offset: 1.5 })) close(pt.v, 1.5);
+});
+
+test('originalVertices: triangle is unchanged (extremes at multiples of T/2)', () => {
+  const v = originalVertices({ ...base, shape: 'triangle', amplitude: 2, offset: 0.5, frequency: 2 });
+  assert.equal(v.length, 7);
+  v.forEach((pt, m) => {
+    close(pt.t, (m * 0.5) / 2);
+    close(pt.v, m % 2 === 0 ? -1.5 : 2.5);
+  });
+});
+
+test('originalVertices: square is unchanged (vertical jumps at multiples of T/2)', () => {
+  const v = originalVertices({ ...base, shape: 'square', amplitude: 2, offset: 0.5, frequency: 2 });
+  assert.equal(v.length, 12);
+  for (let m = 0; m < 6; m++) {
+    const value = m % 2 === 0 ? 2.5 : -1.5;
+    close(v[2 * m].t, (m * 0.5) / 2);
+    close(v[2 * m + 1].t, ((m + 1) * 0.5) / 2);
+    close(v[2 * m].v, value);
+    close(v[2 * m + 1].v, value);
+  }
+  // consecutive points share a time at each jump, so the jump is vertical
+  for (let m = 1; m < 6; m++) assert.equal(v[2 * m].t, v[2 * m - 1].t);
 });
