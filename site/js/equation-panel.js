@@ -5,6 +5,8 @@
 // Whether the panel is open is page state, not explorer state: it lives here, not in the store,
 // so Clear and switching waveform leave the panel open or closed as it was (#56).
 
+import { equationContent } from './equation.js';
+
 /** @typedef {import('./state.js').Store} Store */
 /** @typedef {import('./state.js').ExplorerState} ExplorerState */
 
@@ -32,5 +34,78 @@
  * @returns {EquationPanel}
  */
 export function bindEquationPanel(store, root = document) {
-  throw new Error('not implemented'); // T12
+  const toggle = byId(root, 'equation-toggle');
+  const panel = byId(root, 'equation-panel');
+  const title = byId(root, 'equation-title');
+  const general = byId(root, 'equation-general');
+  const note = byId(root, 'equation-note');
+  const values = byId(root, 'equation-values');
+  const series = byId(root, 'equation-series');
+  const doc = panel.ownerDocument;
+
+  let open = false;
+  let lastKey = ''; // the content last written, so identical renders leave the DOM alone
+
+  /** Writes `text` into the `index`-th `<span>` child of `parent`, creating spans as needed. */
+  function setPart(parent, index, text) {
+    let spans = parent.querySelectorAll(':scope > span');
+    while (spans.length <= index) {
+      parent.append(doc.createElement('span'));
+      spans = parent.querySelectorAll(':scope > span');
+    }
+    if (spans[index].textContent !== text) spans[index].textContent = text;
+  }
+
+  function render(state) {
+    const content = equationContent(state);
+    const key = JSON.stringify(content);
+    if (key === lastKey) return;
+    lastKey = key;
+
+    title.textContent = content.title;
+    setPart(general, 0, content.general[0]);
+    setPart(general, 1, content.general[1]);
+    note.textContent = content.note;
+    values.textContent = content.values;
+
+    // head, then one span per term, separated by plain spaces so the text reads as one line
+    const head = doc.createElement('span');
+    head.className = 'eq-head';
+    head.textContent = content.head;
+    const children = [head];
+    for (const term of content.terms) {
+      const span = doc.createElement('span');
+      span.className = 'eq-term';
+      span.textContent = term;
+      children.push(doc.createTextNode(' '), span);
+    }
+    series.replaceChildren(...children);
+  }
+
+  function setOpen(next) {
+    open = next;
+    toggle.textContent = open ? 'Hide equation' : 'Show equation';
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    if (open) render(store.get());
+  }
+
+  const onClick = () => setOpen(!open);
+  toggle.addEventListener('click', onClick);
+  setOpen(false);
+
+  return {
+    isOpen: () => open,
+    render,
+    unbind() {
+      toggle.removeEventListener('click', onClick);
+    },
+  };
+}
+
+/** @param {Document | Element} root @param {string} id */
+function byId(root, id) {
+  const el = root.querySelector(`#${id}`);
+  if (!el) throw new Error(`Missing element #${id}`);
+  return el;
 }
